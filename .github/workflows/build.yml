@@ -39,12 +39,10 @@ jobs:
               run: npm run build
               env:
                   NODE_ENV: production
+                  VITE_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL }}
 
             - name: Copy .htaccess to dist
               run: cp config/.htaccess dist/.htaccess
-
-            - name: Copy .env.production to dist
-              run: cp .env.production dist/.env
 
             - name: Clean assets folder on server via FTP
               if: github.ref == 'refs/heads/main' && github.event_name == 'push'
