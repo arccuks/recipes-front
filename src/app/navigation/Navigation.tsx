@@ -1,5 +1,4 @@
-import { Logout, Menu } from "@carbon/icons-react/lib/generated/bucket-11";
-import { Close } from "@carbon/icons-react/lib/generated/bucket-3";
+import { Close, Logout, Menu } from "@carbon/icons-react";
 import { useState } from "react";
 import { useAuth } from "../../auth/AuthContext";
 import { ButtonFilled } from "../../components/buttons/ButtonFilled";
@@ -26,7 +25,7 @@ export const Navigation = () => {
     const toggleMenu = () => setIsMobileMenuOpen((prev) => !prev);
 
     return (
-        <nav className="nav flex items-center justify-between m-0 px-4 lg:px-8 py-3 lg:py-4 bg-[var(--color-surface)] text-[var(--color-text-primary)]">
+        <nav className="nav flex items-center justify-between m-0 px-4 lg:px-8 py-3 lg:py-4 bg-(--color-surface) text-(--color-text-primary)">
             <div className="nav-container">
                 <div
                     className="block lg:hidden cursor-pointer"
@@ -61,7 +60,7 @@ export const Navigation = () => {
                     <span className="mr-2">
                         Sveiks,{" "}
                         <span
-                            className="underline cursor-pointer hover:text-[var(--color-accent)] transition-colors"
+                            className="underline cursor-pointer hover:text-(--color-accent) transition-colors"
                             onClick={() => setIsProfileModalOpen(true)}
                         >
                             {username}
