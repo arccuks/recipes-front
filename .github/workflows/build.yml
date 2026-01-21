@@ -40,6 +40,9 @@ jobs:
               env:
                   NODE_ENV: production
 
+            - name: Copy .htaccess to dist
+              run: cp config/.htaccess dist/.htaccess
+
             - name: Deploy to server via FTP
               if: github.ref == 'refs/heads/main' && github.event_name == 'push'
               uses: SamKirkland/FTP-Deploy-Action@v4.3.5
