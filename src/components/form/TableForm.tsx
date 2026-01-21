@@ -7,8 +7,7 @@ import { ITable, Table } from "../table/Table";
 import { Card } from "./Card";
 
 export interface ITableForm<T>
-    extends ITable<T>,
-        React.HtmlHTMLAttributes<HTMLDivElement> {
+    extends ITable<T>, React.HtmlHTMLAttributes<HTMLDivElement> {
     titleRoute: IRoute;
     addRoute?: IRoute;
     headerAction?: ReactNode;
@@ -26,7 +25,7 @@ export const TableForm = <T,>({
     return (
         <Layout>
             <div className="table-form grow px-4 lg:px-8 py-3 lg:py-4 gap-2 lg:gap-4 flex flex-col overflow-hidden">
-                <Card className="flex items-center justify-between flex-shrink-0">
+                <Card className="flex items-center justify-between shrink-0">
                     <Title>{titleRoute.name}</Title>
                     {addRoute && <ButtonWithRoute route={addRoute} />}
                     {headerAction && headerAction}
@@ -34,8 +33,8 @@ export const TableForm = <T,>({
                 {children}
                 {!data?.length && <span>Nav datu</span>}
                 {!!data?.length && (
-                    <Card className="gap-2 lg:gap-4 flex flex-col flex-grow overflow-hidden min-h-0">
-                        <Table
+                    <Card className="gap-2 lg:gap-4 flex flex-col grow overflow-hidden min-h-0">
+                        <Table<T>
                             data={data}
                             columns={columns}
                             onRowClick={onRowClick}

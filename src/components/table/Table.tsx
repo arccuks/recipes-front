@@ -13,7 +13,9 @@ import "./Table.css";
 
 export interface ITable<T> {
     data: T[];
-    columns: ColumnDef<T, unknown>[];
+    // biome-ignore lint/suspicious/noExplicitAny: TanStack Table columnHelper returns mixed value types
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    columns: ColumnDef<T, any>[];
     onRowClick?: (rowData: T) => void;
 }
 
