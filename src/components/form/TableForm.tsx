@@ -6,15 +6,15 @@ import { Title } from "../header/Title";
 import { ITable, Table } from "../table/Table";
 import { Card } from "./Card";
 
-export interface ITableForm
-    extends ITable,
+export interface ITableForm<T>
+    extends ITable<T>,
         React.HtmlHTMLAttributes<HTMLDivElement> {
     titleRoute: IRoute;
     addRoute?: IRoute;
     headerAction?: ReactNode;
 }
 
-export const TableForm = ({
+export const TableForm = <T,>({
     titleRoute,
     addRoute,
     data,
@@ -22,7 +22,7 @@ export const TableForm = ({
     children,
     onRowClick,
     headerAction,
-}: ITableForm) => {
+}: ITableForm<T>) => {
     return (
         <Layout>
             <div className="table-form grow px-4 lg:px-8 py-3 lg:py-4 gap-2 lg:gap-4 flex flex-col overflow-hidden">

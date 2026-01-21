@@ -122,7 +122,7 @@ export const useRequestBuilder = () => {
             typeof obj === "object" &&
             obj !== null &&
             "error" in obj &&
-            typeof (obj as any).error === "boolean"
+            typeof (obj as Record<string, unknown>).error === "boolean"
         );
     };
 

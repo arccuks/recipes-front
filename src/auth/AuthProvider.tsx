@@ -29,7 +29,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     });
 
     const [isAuthenticated, setIsAuthenticated] = useState(
-        () => !!localStorage.getItem(TOKEN_KEY)
+        () => !!localStorage.getItem(TOKEN_KEY),
     );
 
     const getPermissionsFromToken = useCallback((loginToken?: string) => {
@@ -41,10 +41,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             return Array.isArray(decoded.permissions)
                 ? decoded.permissions
                 : decoded.permissions
-                ? [decoded.permissions]
-                : [];
-        } catch (error) {
-            console.error("Invalid token 2", error);
+                  ? [decoded.permissions]
+                  : [];
+        } catch {
             return [];
         }
     }, []);
@@ -57,8 +56,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             const decoded = jwtDecode<IToken>(token);
             const roles = decoded.roles;
             return Array.isArray(roles) ? roles : roles ? [roles] : [];
-        } catch (error) {
-            console.error("Invalid token 1", error);
+        } catch {
             return [];
         }
     }, []);
@@ -71,8 +69,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             const decoded = jwtDecode<IToken>(token);
 
             return decoded.username;
-        } catch (error) {
-            console.error("Invalid token 3", error);
+        } catch {
             return "";
         }
     }, []);
@@ -80,7 +77,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const [username, setUsername] = useState(getUsername());
 
     const [permissions, setPermissions] = useState<string[]>(
-        getPermissionsFromToken()
+        getPermissionsFromToken(),
     );
     const [roles, setRoles] = useState<string[]>(getUserRoles());
 
@@ -99,24 +96,24 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
             }
         },
-        [getPermissionsFromToken, getUserRoles, getUsername]
+        [getPermissionsFromToken, getUserRoles, getUsername],
     );
 
-    const clearData = () => {
+    const clearData = useCallback(() => {
         localStorage.removeItem(TOKEN_KEY);
         localStorage.removeItem(REFRESH_TOKEN_KEY);
         setPermissions([]);
         setRoles([]);
         setUsername("");
         setIsAuthenticated(false);
-    };
+    }, []);
 
     const login = useCallback(
         (loginResponse: ILoginResponse) => {
             updateTokens(loginResponse);
             setIsAuthenticated(true);
         },
-        [updateTokens]
+        [updateTokens],
     );
 
     const logout = useCallback(() => {
@@ -129,7 +126,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
         navigate(routes.login.url);
         clearData();
-    }, [navigate]);
+    }, [navigate, post2, clearData]);
 
     const refreshAuthToken = useCallback(async () => {
         const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY);
@@ -148,7 +145,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         try {
             const decodedToken: { exp: number } = jwtDecode(token);
             const currentTime = GenerateTime.Milliseconds(
-                Date.now()
+                Date.now(),
             ).InSeconds();
 
             if (decodedToken.exp < currentTime) {
@@ -161,8 +158,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                     await refreshAuthToken();
                 }
             }
-        } catch (error) {
-            console.error("Token validation error:", error);
+        } catch {
             logout();
         }
     }, [refreshAuthToken, logout, isAuthenticated]);
@@ -179,14 +175,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     useEffect(() => {
         if (isAuthenticated) {
-            checkTokenExpiration();
+            const timeoutId = setTimeout(() => {
+                checkTokenExpiration();
+            }, 0);
+            return () => clearTimeout(timeoutId);
         }
     }, [isAuthenticated, checkTokenExpiration]);
 
     useEffect(() => {
         const intervalId = setInterval(
             checkTokenExpiration,
-            GenerateTime.Minutes(1).InMilliseconds()
+            GenerateTime.Minutes(1).InMilliseconds(),
         );
         return () => clearInterval(intervalId);
     }, [checkTokenExpiration]);

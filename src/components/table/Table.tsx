@@ -1,4 +1,5 @@
 import {
+    ColumnDef,
     flexRender,
     getCoreRowModel,
     getPaginationRowModel,
@@ -10,13 +11,14 @@ import { Input } from "../input/Input";
 import { BaseSelect } from "../selects/BaseSelect";
 import "./Table.css";
 
-export interface ITable {
-    data: any[];
-    columns: any[];
-    onRowClick?: (rowData: any) => void;
+export interface ITable<T> {
+    data: T[];
+    columns: ColumnDef<T, unknown>[];
+    onRowClick?: (rowData: T) => void;
 }
 
-export const Table = ({ data, columns, onRowClick }: ITable) => {
+export const Table = <T,>({ data, columns, onRowClick }: ITable<T>) => {
+    // eslint-disable-next-line react-hooks/incompatible-library
     const table = useReactTable({
         columns,
         data,
@@ -35,8 +37,8 @@ export const Table = ({ data, columns, onRowClick }: ITable) => {
     });
 
     return (
-        <div className="flex flex-col flex-grow overflow-hidden">
-            <div className="table-wrapper flex-grow overflow-hidden">
+        <div className="flex flex-col grow overflow-hidden">
+            <div className="table-wrapper grow overflow-hidden">
                 <table className="table">
                     <thead>
                         {table.getHeaderGroups().map((headerGroup) => (
@@ -57,7 +59,7 @@ export const Table = ({ data, columns, onRowClick }: ITable) => {
                                             : flexRender(
                                                   header.column.columnDef
                                                       .header,
-                                                  header.getContext()
+                                                  header.getContext(),
                                               )}
                                     </th>
                                 ))}
@@ -95,7 +97,7 @@ export const Table = ({ data, columns, onRowClick }: ITable) => {
                                         >
                                             {flexRender(
                                                 cell.column.columnDef.cell,
-                                                cell.getContext()
+                                                cell.getContext(),
                                             )}
                                         </td>
                                     ))}
@@ -113,7 +115,7 @@ export const Table = ({ data, columns, onRowClick }: ITable) => {
                                             : flexRender(
                                                   header.column.columnDef
                                                       .footer,
-                                                  header.getContext()
+                                                  header.getContext(),
                                               )}
                                     </th>
                                 ))}
@@ -124,8 +126,8 @@ export const Table = ({ data, columns, onRowClick }: ITable) => {
             </div>
 
             {/* Fixed Pagination Controls */}
-            <div className="flex-shrink-0 mt-4 border-t border-[var(--color-border)] pt-4">
-                <div className="lg:hidden text-[var(--color-text-primary)] flex items-center justify-between mb-2">
+            <div className="shrink-0 mt-4 border-t border-(--color-border) pt-4">
+                <div className="lg:hidden text-(--color-text-primary) flex items-center justify-between mb-2">
                     <span className=" ">
                         Lapa{" "}
                         <strong>
@@ -137,14 +139,16 @@ export const Table = ({ data, columns, onRowClick }: ITable) => {
                         Doties uz:{" "}
                         <Input
                             type="number"
-                            defaultValue={table.getState().pagination.pageIndex + 1}
+                            defaultValue={
+                                table.getState().pagination.pageIndex + 1
+                            }
                             onBlur={(e) => {
                                 const value = Number(e.target.value);
                                 if (Number.isNaN(value)) return;
 
                                 const clamped = Math.max(
                                     1,
-                                    Math.min(value, table.getPageCount())
+                                    Math.min(value, table.getPageCount()),
                                 );
                                 table.setPageIndex(clamped - 1);
                                 (e.target as HTMLInputElement).value =
@@ -153,13 +157,13 @@ export const Table = ({ data, columns, onRowClick }: ITable) => {
                             onKeyDown={(e) => {
                                 if (e.key === "Enter") {
                                     const value = Number(
-                                        (e.target as HTMLInputElement).value
+                                        (e.target as HTMLInputElement).value,
                                     );
                                     if (Number.isNaN(value)) return;
 
                                     const clamped = Math.max(
                                         1,
-                                        Math.min(value, table.getPageCount())
+                                        Math.min(value, table.getPageCount()),
                                     );
                                     table.setPageIndex(clamped - 1);
                                     (e.target as HTMLInputElement).value =
@@ -173,7 +177,7 @@ export const Table = ({ data, columns, onRowClick }: ITable) => {
                     </span>
                 </div>
 
-                <div className="flex gap-2 lg:gap-1 items-center text-[var(--color-text-primary)]">
+                <div className="flex gap-2 lg:gap-1 items-center text-(--color-text-primary)">
                     <ButtonOutlined
                         onClick={() => table.previousPage()}
                         disabled={!table.getCanPreviousPage()}
@@ -195,18 +199,20 @@ export const Table = ({ data, columns, onRowClick }: ITable) => {
                     >
                         Nākošā
                     </ButtonOutlined>
-                    <span className="flex gap-1 items-center hidden lg:flex">
+                    <span className="gap-1 items-center hidden lg:flex">
                         Doties uz:{" "}
                         <Input
                             type="number"
-                            defaultValue={table.getState().pagination.pageIndex + 1}
+                            defaultValue={
+                                table.getState().pagination.pageIndex + 1
+                            }
                             onBlur={(e) => {
                                 const value = Number(e.target.value);
                                 if (Number.isNaN(value)) return;
 
                                 const clamped = Math.max(
                                     1,
-                                    Math.min(value, table.getPageCount())
+                                    Math.min(value, table.getPageCount()),
                                 );
                                 table.setPageIndex(clamped - 1);
                                 (e.target as HTMLInputElement).value =
@@ -215,13 +221,13 @@ export const Table = ({ data, columns, onRowClick }: ITable) => {
                             onKeyDown={(e) => {
                                 if (e.key === "Enter") {
                                     const value = Number(
-                                        (e.target as HTMLInputElement).value
+                                        (e.target as HTMLInputElement).value,
                                     );
                                     if (Number.isNaN(value)) return;
 
                                     const clamped = Math.max(
                                         1,
-                                        Math.min(value, table.getPageCount())
+                                        Math.min(value, table.getPageCount()),
                                     );
                                     table.setPageIndex(clamped - 1);
                                     (e.target as HTMLInputElement).value =

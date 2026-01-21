@@ -54,14 +54,14 @@ export const UserDevices = () => {
                 ),
             }),
         ];
-    }, [columnHelper]);
+    }, [columnHelper, endpoint, remove]);
 
     useEffect(() => {
         getUserDeviceInfo();
     }, [getUserDeviceInfo]);
 
     return (
-        <TableForm
+        <TableForm<IUserDeviceInfo>
             columns={columns}
             data={data}
             titleRoute={{

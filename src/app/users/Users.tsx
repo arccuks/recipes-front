@@ -1,5 +1,5 @@
 import { DevicesApps, TreeView } from "@carbon/icons-react";
-import { useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { Badge } from "../../components/badge/Badge";
@@ -31,31 +31,34 @@ const Users = () => {
         endpoint,
     });
 
-    const unblock = async (e: React.MouseEvent, user: IUser) => {
-        e.stopPropagation();
+    const unblock = useCallback(
+        async (e: React.MouseEvent, user: IUser) => {
+            e.stopPropagation();
 
-        const response = await post<IResponse>({
-            body: JSON.stringify(user),
-            url: "auth/unblock",
-        });
+            const response = await post<IResponse>({
+                body: JSON.stringify(user),
+                url: "auth/unblock",
+            });
 
-        if (!response) {
-            toast.error("Atbloķēšanas pieprasījums neizdevās!");
-            return;
-        }
+            if (!response) {
+                toast.error("Atbloķēšanas pieprasījums neizdevās!");
+                return;
+            }
 
-        if (isErrorResponse(response)) {
-            toast.error(response.message);
-            return;
-        }
+            if (isErrorResponse(response)) {
+                toast.error(response.message);
+                return;
+            }
 
-        setData((prevData) =>
-            prevData.map((u) =>
-                u.id === user.id ? { ...u, loginAttempts: 0 } : u
-            )
-        );
-        toast.success(response.message);
-    };
+            setData((prevData) =>
+                prevData.map((u) =>
+                    u.id === user.id ? { ...u, loginAttempts: 0 } : u,
+                ),
+            );
+            toast.success(response.message);
+        },
+        [post, isErrorResponse, setData],
+    );
 
     const columns = useMemo(() => {
         return [
@@ -110,7 +113,7 @@ const Users = () => {
                                 onClick={(e) => {
                                     e.stopPropagation();
                                     navigate(
-                                        routes.userRoles.url(row.original.id)
+                                        routes.userRoles.url(row.original.id),
                                     );
                                 }}
                             />
@@ -122,7 +125,7 @@ const Users = () => {
                                 onClick={(e) => {
                                     e.stopPropagation();
                                     navigate(
-                                        routes.userDevices.url(row.original.id)
+                                        routes.userDevices.url(row.original.id),
                                     );
                                 }}
                             />
@@ -131,7 +134,7 @@ const Users = () => {
                 ),
             }),
         ];
-    }, [columnHelper, remove, navigate]);
+    }, [columnHelper, remove, navigate, unblock]);
 
     const handleRowClick = (item: IBaseModel) => {
         navigate(editLink(item));

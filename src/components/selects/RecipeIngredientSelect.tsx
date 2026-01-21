@@ -14,14 +14,14 @@ export interface IRecipeIngredientSelect {
     recipeIngredients: IRecipeIngredient[];
     onAmountChange: (
         event: React.ChangeEvent<HTMLInputElement>,
-        newRecipeIngredient: IRecipeIngredient
+        newRecipeIngredient: IRecipeIngredient,
     ) => void;
     onUomChange: (
         event: React.ChangeEvent<HTMLInputElement>,
-        newRecipeIngredient: IRecipeIngredient
+        newRecipeIngredient: IRecipeIngredient,
     ) => void;
     onIngredientChange: (
-        newValues: MultiValue<IMultiValueOption<IIngredient>>
+        newValues: MultiValue<IMultiValueOption<IIngredient>>,
     ) => void;
     scale?: number;
     disabled?: boolean;
@@ -60,7 +60,7 @@ const RecipeIngredientSelect = ({
             return;
         }
 
-        let newIngredient = {
+        const newIngredient = {
             name: input,
         };
 
@@ -87,7 +87,7 @@ const RecipeIngredientSelect = ({
     const noOptionsElement = (): ReactNode => {
         return (
             <span className="flex gap-3 items-center ">
-                <span className="text-sm text-[var(--color-text-primary)]">
+                <span className="text-sm text-(--color-text-primary)">
                     Nekas netika atrasts
                 </span>
                 <ButtonFilled onClick={onAddButtonClick}>
@@ -113,7 +113,7 @@ const RecipeIngredientSelect = ({
             onInputChange={onInputChange}
             input={input}
         >
-            <div className="recipe-ingredient-form bg-[var(--color-surface-alt)]">
+            <div className="recipe-ingredient-form bg-(--color-surface-alt)">
                 {!recipeIngredients?.length && (
                     <div className="info">Nav izvēlētas sastāvdaļas</div>
                 )}
@@ -128,7 +128,7 @@ const RecipeIngredientSelect = ({
                                 <Input
                                     type="number"
                                     onChange={(
-                                        event: ChangeEvent<HTMLInputElement>
+                                        event: ChangeEvent<HTMLInputElement>,
                                     ) => {
                                         onAmountChange(event, recipeIngredient);
                                     }}
@@ -138,7 +138,7 @@ const RecipeIngredientSelect = ({
                                 />
                                 <Input
                                     onChange={(
-                                        event: ChangeEvent<HTMLInputElement>
+                                        event: ChangeEvent<HTMLInputElement>,
                                     ) => {
                                         onUomChange(event, recipeIngredient);
                                     }}

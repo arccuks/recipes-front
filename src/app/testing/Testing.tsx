@@ -3,9 +3,7 @@ import { ButtonFilled } from "../../components/buttons/ButtonFilled";
 import { useLoadingOverlay } from "../../overlay/LoadingOverlayContext";
 import { Layout } from "../layouts/Layout";
 
-export interface ITesting {}
-
-export const Testing = ({}: ITesting) => {
+export const Testing = () => {
     const { enableGlobalOverlay: setLoading, enableCloseButton } =
         useLoadingOverlay();
 
@@ -19,7 +17,7 @@ export const Testing = ({}: ITesting) => {
         return () => {
             enableCloseButton(false);
         };
-    }, []);
+    }, [enableCloseButton]);
 
     return (
         <Layout>

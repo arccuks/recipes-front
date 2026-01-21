@@ -6,7 +6,7 @@ let refreshInProgress: Promise<string | null> | null = null;
 
 export const ensureFreshToken = async (
     currentToken: string | null,
-    refreshFn: () => Promise<void>
+    refreshFn: () => Promise<void>,
 ): Promise<string | null> => {
     const now = Date.now() / 1000;
 
@@ -34,8 +34,7 @@ export const ensureFreshToken = async (
         }
 
         return newToken;
-    } catch (err) {
-        console.error("Error ensuring fresh token", err);
+    } catch {
         return null;
     }
 };

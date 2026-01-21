@@ -35,17 +35,13 @@ export const useApi = <T extends IBaseModel, Q extends IBaseModel>({
     const [loading, setLoading] = useState(false);
     const { isAuthenticated } = useAuth();
 
-    const handleError = useCallback(
-        (error: unknown) => {
-            console.error(`Error fetching ${endpoint}:`, error);
-            return false;
-        },
-        [endpoint]
-    );
+    const handleError = useCallback(() => {
+        return false;
+    }, []);
 
     const constructUrl = useCallback(
         (id?: string | number) => `${apiBaseUrl}/api/${endpoint}/${id || ""}`,
-        [endpoint, apiBaseUrl]
+        [endpoint, apiBaseUrl],
     );
 
     const post = useCallback(
@@ -57,7 +53,7 @@ export const useApi = <T extends IBaseModel, Q extends IBaseModel>({
                     const token = localStorage.getItem(TOKEN_KEY);
                     freshToken = await ensureFreshToken(
                         token,
-                        refreshAuthToken
+                        refreshAuthToken,
                     ); // wait if needed
 
                     if (!freshToken) {
@@ -88,15 +84,21 @@ export const useApi = <T extends IBaseModel, Q extends IBaseModel>({
                 setData(_data);
                 setItem(Array.isArray(_data) ? _data[0] : _data);
                 return true;
-            } catch (error: unknown) {
-                return handleError(error);
+            } catch {
+                return handleError();
             } finally {
                 setTimeout(() => {
                     setLoading(false);
                 }, 1000);
             }
         },
-        [endpoint, constructUrl, isAuthenticated, refreshAuthToken, handleError]
+        [
+            endpoint,
+            constructUrl,
+            isAuthenticated,
+            refreshAuthToken,
+            handleError,
+        ],
     );
 
     const get = useCallback(
@@ -108,7 +110,7 @@ export const useApi = <T extends IBaseModel, Q extends IBaseModel>({
                     const token = localStorage.getItem(TOKEN_KEY);
                     freshToken = await ensureFreshToken(
                         token,
-                        refreshAuthToken
+                        refreshAuthToken,
                     ); // wait if needed
 
                     if (!freshToken) {
@@ -138,15 +140,21 @@ export const useApi = <T extends IBaseModel, Q extends IBaseModel>({
                 setData(_data);
                 setItem(Array.isArray(_data) ? _data[0] : _data);
                 return true;
-            } catch (error: unknown) {
-                return handleError(error);
+            } catch {
+                return handleError();
             } finally {
                 setTimeout(() => {
                     setLoading(false);
                 }, 1000);
             }
         },
-        [endpoint, constructUrl, isAuthenticated, refreshAuthToken, handleError]
+        [
+            endpoint,
+            constructUrl,
+            isAuthenticated,
+            refreshAuthToken,
+            handleError,
+        ],
     );
 
     const makeRequest = useCallback(
@@ -205,31 +213,31 @@ export const useApi = <T extends IBaseModel, Q extends IBaseModel>({
                 }
 
                 return true;
-            } catch (error) {
-                return handleError(error);
+            } catch {
+                return handleError();
             }
         },
-        [constructUrl, isAuthenticated, handleError, item]
+        [constructUrl, isAuthenticated, handleError, item],
     );
 
     const create = useCallback(
         () => makeRequest("post", "create"),
-        [makeRequest]
+        [makeRequest],
     );
     const update = useCallback(
         () => makeRequest("put", item?.id),
-        [makeRequest, item]
+        [makeRequest, item],
     );
     const remove = useCallback(
         async (itemToRemove = item) => {
             const success = await makeRequest("delete", itemToRemove?.id);
             if (success)
                 setData(
-                    data.filter((value_1) => value_1.id !== itemToRemove?.id)
+                    data.filter((value_1) => value_1.id !== itemToRemove?.id),
                 );
             return success;
         },
-        [makeRequest, item, setData, data]
+        [makeRequest, item, setData, data],
     );
 
     return {
