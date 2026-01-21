@@ -1,0 +1,12 @@
+.recipe-filters {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+
+    .inputs {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        align-items: flex-end;
+    }
+}

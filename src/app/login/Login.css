@@ -1,0 +1,26 @@
+.loginform {
+    align-items: center;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    margin-top: 3rem;
+
+    .inputs {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        min-width: 15.625rem;
+    }
+
+    .actions {
+        display: flex;
+        flex-direction: row-reverse;
+        margin-top: 0.5rem;
+    }
+}
+
+.login {
+    background: url("/src/assets/bg-login.webp") no-repeat center center/cover;
+    /* background-color: rgba(255, 255, 255, 0.1);
+    background-blend-mode: lighten; */
+}

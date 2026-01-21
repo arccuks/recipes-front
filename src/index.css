@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+:root {
+    --fonts: "Roboto", sans-serif;
+
+    --color-background: #0f0f0f; /* Main background - darker for better contrast */
+    --color-surface: #1a1a1a; /* Cards, nav, UI elements - slightly darker */
+    --color-surface-elevated: #242424; /* For modals, dropdowns */
+    --color-text-primary: #f8f9fa; /* Main readable text - slightly warmer */
+    --color-text-secondary: #a8a8a8; /* Descriptions, hints - slightly lighter */
+    --color-accent: #3b82f6; /* Modern blue accent */
+    --color-accent-hover: #60a5fa; /* Accent hover state */
+    --color-border: #2d2d2d; /* Separators - better contrast */
+    --color-error: #ef4444; /* Modern red for errors */
+    --color-success: #10b981; /* Modern green for success */
+    --color-text-disabled: var(--color-gray-600);
+
+    --color-surface-alt: #212121; /* Updated for new color scheme */
+    --color-button-bg: var(--color-accent); /* Blue accent */
+    --color-button-hover: var(--color-accent-hover);
+    --color-button-text: var(--color-text-primary);
+    --shadow-card: rgba(0, 0, 0, 0.5); /* Deeper shadows for better depth */
+    --shadow-elevated: rgba(0, 0, 0, 0.7); /* For modals, dropdowns */
+    --color-card-bg-hover: #1f1f1f;
+
+    --color-input-bg: #161616; /* Darker input background */
+    --color-input-border: #404040; /* Better border contrast */
+    --color-input-bg-hover: #1e1e1e;
+    --color-input-placeholder: #9ca3af; /* More readable placeholder text */
+    --color-input-focus: var(--color-accent); /* blue accent */
+
+    --color-input-bg-disabled: var(--color-gray-300);
+
+    --color-scrollbar: var(--color-text-secondary) transparent;
+
+    --color-table-row-odd: var(--color-card-bg-hover);
+    --color-table-row-even: var(--color-surface);
+    --color-table-row-hover: var(--color-input-placeholder);
+    --color-table-header-bg: var(--color-background);
+
+    --input-border-color: var(--color-border);
+
+    --input-color-border-raw: 207, 207, 207;
+    --input-color-background-disabled: rgba(var(--input-color-border-raw), 0.6);
+    --input-color-border-disabled: rgb(var(--input-color-border-raw));
+
+    --input-border-radius: 0.375rem;
+    --input-box-shadow: 0px 3px 1px -2px rgba(0, 0, 0, 0.2),
+        0px 2px 2px 0px rgba(0, 0, 0, 0.14), 0px 1px 5px 0px rgba(0, 0, 0, 0.12);
+    --input-height: 2.375rem;
+    --input-box-sizing: border-box;
+    --input-font-size: 0.8125rem;
+    --input-line-height: 1.125rem;
+
+    --input-shadow-focus: 0 0 0 2px rgba(45, 156, 219, 0.3);
+
+    --spinner-size: 8rem;
+    --spinner-speed: 1s;
+    --spinner-color: var(--color-surface);
+    --spinner-color-segment: var(--color-background);
+    --spinner-color-border: var(--color-border);
+}
+
+#root {
+    --toastify-font-family: var(--fonts);
+
+    .Toastify__toast {
+        font-size: 0.875rem;
+    }
+}
+
+html,
+body {
+    font-family: var(--fonts);
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    box-sizing: border-box;
+    background-color: var(--color-background);
+    color: var(--color-text-primary);
+}
+
+/* Smooth scrollbar styling for dark theme */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--color-background);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--color-border);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--color-text-secondary);
+}
+
+/* Enhanced focus styles for better accessibility */
+*:focus {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+/* Smooth transitions for interactive elements */
+button, input, select, textarea {
+    transition: all 0.2s ease-in-out;
+}

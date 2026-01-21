@@ -1,0 +1,122 @@
+.table-wrapper {
+    scrollbar-color: var(--color-scrollbar);
+    border-radius: 12px;
+    overflow-x: auto;
+    overflow-y: auto;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
+        0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    border: 1px solid var(--color-border);
+    background-color: var(--color-surface);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+.table {
+    border-spacing: 0;
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+
+    thead {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+
+        tr {
+            min-height: 3rem;
+            height: 3rem;
+
+            th {
+                text-align: left;
+                padding: 0.75rem 1rem;
+                background-color: var(--color-surface-elevated);
+                color: var(--color-text-primary);
+                font-size: 0.875rem;
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+                border-bottom: 2px solid var(--color-border);
+                position: relative;
+
+                &:first-child {
+                    border-top-left-radius: 12px;
+                }
+
+                &:last-child {
+                    border-top-right-radius: 12px;
+                }
+            }
+        }
+    }
+
+    tbody {
+        tr {
+            min-height: 3rem;
+            height: auto;
+            transition: all 0.2s ease-in-out;
+            border-bottom: 1px solid var(--color-border);
+
+            color: var(--color-text-primary);
+
+            &:last-child {
+                border-bottom: none;
+
+                td:first-child {
+                    border-bottom-left-radius: 12px;
+                }
+
+                td:last-child {
+                    border-bottom-right-radius: 12px;
+                }
+            }
+
+            &:nth-child(even) {
+                background-color: var(--color-surface);
+            }
+
+            &:nth-child(odd) {
+                background-color: var(--color-surface-alt);
+            }
+
+            /* Default hover for all rows */
+            &:hover {
+                background-color: var(--color-surface-elevated) !important;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            }
+
+            /* Enhanced hover for clickable rows */
+            &.table-row-clickable:hover {
+                background-color: var(--color-accent) !important;
+                color: var(--color-button-text);
+                transform: translateY(-1px);
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+                cursor: pointer;
+            }
+
+            /* Subtle hover for static rows */
+            &.table-row-static:hover {
+                background-color: var(--color-surface-elevated) !important;
+                transform: none;
+                cursor: default;
+            }
+
+            td {
+                padding: 0.75rem 1rem;
+                text-overflow: ellipsis;
+                overflow: hidden;
+                white-space: nowrap;
+                vertical-align: middle;
+                border-right: 1px solid var(--color-border);
+
+                &:last-child {
+                    border-right: none;
+                }
+
+                button + button {
+                    margin-left: 0.5rem;
+                }
+            }
+        }
+    }
+}

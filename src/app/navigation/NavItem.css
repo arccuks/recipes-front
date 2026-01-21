@@ -1,0 +1,51 @@
+.nav-item {
+    a {
+        outline: none !important;
+        box-shadow: none !important;
+        border: none !important;
+    }
+
+    a:focus,
+    a:focus-visible,
+    a:active {
+        outline: none !important;
+        box-shadow: none !important;
+        border: none !important;
+    }
+
+    a.active {
+        background-color: var(--color-surface-alt);
+        color: var(--color-text-primary);
+        font-weight: 600;
+        position: relative;
+        outline: none !important;
+        box-shadow: none !important;
+    }
+
+    a.active::before {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background-color: var(--color-accent);
+        z-index: 20;
+    }
+
+    @media (min-width: 1024px) {
+        a.active::before {
+            bottom: auto;
+            top: 0;
+            left: 0;
+            right: auto;
+            width: 3px;
+            height: 100%;
+        }
+    }
+
+    a.active:hover {
+        background-color: var(--color-surface-alt);
+        color: var(--color-text-primary);
+    }
+}

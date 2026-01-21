@@ -1,0 +1,29 @@
+.loading-overlay {
+    .spinner {
+        width: var(--spinner-size);
+        height: var(--spinner-size);
+        border: calc(var(--spinner-size) / 8) solid var(--spinner-color);
+        border-bottom-color: var(--spinner-color-segment);
+        border-radius: 50%;
+        animation: rotation var(--spinner-speed) linear infinite;
+    }
+
+    .spinner-border {
+        border: 1px solid var(--spinner-color-border);
+        border-radius: 50%;
+    }
+
+    .spinner-border--inner {
+        width: calc(var(--spinner-size) - var(--spinner-size) / 4);
+        height: calc(var(--spinner-size) - var(--spinner-size) / 4);
+    }
+}
+
+@keyframes rotation {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
+}

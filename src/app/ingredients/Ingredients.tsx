@@ -1,0 +1,69 @@
+import { useEffect, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
+import { TableForm } from "../../components/form/TableForm";
+import { CrudActions } from "../../components/table/components/CrudActions";
+import { routes } from "../../constants/routes";
+import { useApi } from "../../hooks/useApi";
+import { IBaseModel } from "../../interfaces/IBaseModel";
+import { IIngredient } from "../../interfaces/IIngredient";
+
+const Ingredients = () => {
+    const navigate = useNavigate();
+
+    const endpoint = "ingredient";
+    const editLink = (item: IBaseModel) =>
+        `/${endpoint.toLocaleLowerCase()}/${item.id}`;
+
+    const {
+        post: get,
+        data,
+        columnHelper,
+        remove,
+    } = useApi<IIngredient, IIngredient>({
+        endpoint,
+    });
+
+    const columns = useMemo(() => {
+        return [
+            columnHelper.accessor("name", {
+                header: "Nosaukums",
+            }),
+            columnHelper.display({
+                header: "Receptes",
+                cell: ({ row }) => row.original.recipes?.length,
+            }),
+            columnHelper.display({
+                header: "Darbības",
+                size: 160,
+                maxSize: 160,
+                cell: ({ row }) => (
+                    <CrudActions
+                        item={row.original}
+                        endpoint={endpoint}
+                        onDeleteClick={remove}
+                    />
+                ),
+            }),
+        ];
+    }, [columnHelper, remove]);
+
+    useEffect(() => {
+        get();
+    }, [get]);
+
+    const handleRowClick = (item: IIngredient) => {
+        navigate(editLink(item));
+    };
+
+    return (
+        <TableForm
+            addRoute={routes.ingredientAdd}
+            titleRoute={routes.ingredients}
+            onRowClick={handleRowClick}
+            data={data}
+            columns={columns}
+        />
+    );
+};
+
+export default Ingredients;

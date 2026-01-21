@@ -1,0 +1,11 @@
+.range-slider-wrapper {
+    display: flex;
+    flex-direction: column;
+}
+
+.range-slider {
+    height: var(--input-height);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}

@@ -1,0 +1,17 @@
+.input-wrapper {
+    display: flex;
+    flex-direction: column;
+
+    input {
+        transition: border-color 0.2s ease-in-out, box-shadow 0.2s;
+        font-size: var(--input--input-font-size);
+        line-height: var(--input-line-height);
+        box-sizing: border-box;
+        height: var(--input-height);
+    }
+
+    input:focus {
+        border-color: var(--color-input-focus);
+        box-shadow: var(--input-shadow-focus);
+    }
+}

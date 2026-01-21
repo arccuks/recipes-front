@@ -1,0 +1,74 @@
+.text-editor {
+    .jodit-container {
+        border-radius: var(--input-border-radius);
+        border-color: var(--color-input-border);
+    }
+
+    .jodit-container:not(.jodit_inline) {
+        .jodit-workplace {
+            background-color: var(--color-input-bg);
+            color: var(--color-text-primary);
+        }
+    }
+
+    .jodit-status-bar {
+        background-color: var(--color-input-bg);
+        color: var(--color-text-primary);
+        border-color: var(--color-input-border) !important;
+
+        a {
+            color: var(--color-text-primary);
+
+            &:hover {
+                color: var(--color-text-secondary);
+            }
+        }
+    }
+
+    svg {
+        fill: var(--color-text-primary);
+    }
+
+    .jodit-toolbar-button__button {
+        &:hover {
+            background-color: var(--color-input-bg-hover);
+        }
+    }
+
+    .jodit-toolbar-editor-collection,
+    .jodit-ui-group_separated_true {
+        &::after {
+            background-color: var(--color-input-border) !important;
+            border-color: var(--color-input-border) !important;
+        }
+    }
+
+    .jodit-toolbar__box {
+        background-color: var(--color-input-bg) !important;
+        border-color: var(--color-input-border) !important;
+    }
+
+    .jodit-container:not(.jodit_inline).jodit_disabled {
+        .jodit-workplace {
+            color: var(--color-text-disabled);
+            opacity: 1;
+            background-color: var(--input-color-background-disabled);
+            cursor: not-allowed;
+            user-select: text;
+        }
+    }
+
+    ol,
+    ul {
+        padding: revert;
+        margin: revert;
+    }
+
+    ol > li {
+        list-style-type: decimal;
+    }
+
+    ul > li {
+        list-style-type: disc;
+    }
+}

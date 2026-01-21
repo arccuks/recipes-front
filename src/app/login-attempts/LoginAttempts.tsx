@@ -1,0 +1,115 @@
+import {
+    CheckmarkFilled,
+    CheckmarkFilledError,
+    Renew,
+} from "@carbon/icons-react";
+import { useEffect, useMemo, useState } from "react";
+import { ButtonFilledForIcon } from "../../components/buttons/ButtonFilledForIcon";
+import { TableForm } from "../../components/form/TableForm";
+import { TooltipWrapper } from "../../components/tooltip/TooltipWrapper";
+import { routes } from "../../constants/routes";
+import { useApi } from "../../hooks/useApi";
+import { ILoginAttempt } from "../../interfaces/ILoginAttempt";
+import { displayDate } from "../../utils/DateUtils";
+import { getTooltipProps } from "../../utils/Tooltip";
+
+const LoginAttempts = () => {
+    const endpoint = "login-attempts";
+    const [hovering, setHovering] = useState(false);
+
+    const { post, data, columnHelper, loading } = useApi<
+        ILoginAttempt,
+        ILoginAttempt
+    >({
+        endpoint,
+    });
+
+    const columns = useMemo(() => {
+        return [
+            columnHelper.accessor("id", {
+                header: "Id",
+            }),
+            columnHelper.accessor("ip", {
+                header: "IP",
+            }),
+            columnHelper.accessor("username", {
+                header: "Lietotājvārds",
+            }),
+            columnHelper.accessor("attemptTime", {
+                header: "Kad",
+                cell: ({ getValue }) => displayDate(getValue()),
+            }),
+            columnHelper.accessor("success", {
+                header: "Veiksmīgs",
+                cell: ({ getValue }) => {
+                    if (getValue()) {
+                        return (
+                            <CheckmarkFilled
+                                className="text-[var(--color-success)]"
+                                {...getTooltipProps({ tooltip: "Veiksmīgi" })}
+                            />
+                        );
+                    }
+
+                    return (
+                        <CheckmarkFilledError
+                            className="text-[var(--color-error)]"
+                            {...getTooltipProps({ tooltip: "Neveiksmīgi" })}
+                        />
+                    );
+                },
+            }),
+        ];
+    }, [columnHelper]);
+
+    useEffect(() => {
+        post();
+    }, [post]);
+
+    const tooltipId = "login-attempt";
+    const getTooltip = () => {
+        if (loading) {
+            return "Notiek datu ielāde...";
+        }
+        if (hovering) {
+            return "Ielādēt datus";
+        }
+    };
+
+    const headerAction = () => {
+        return (
+            <>
+                <ButtonFilledForIcon
+                    onClick={() => post()}
+                    tooltip={{
+                        tooltip: getTooltip(),
+                        tooltipId,
+                    }}
+                    onMouseEnter={() => setHovering(true)}
+                    onTouchStart={() => setHovering(true)}
+                    onMouseLeave={() => setHovering(false)}
+                    onTouchEnd={() => setHovering(false)}
+                >
+                    <Renew
+                        className={`text-[var(--color-text-primary)] cursor-pointer transition-transform ${
+                            loading ? "animate-spin" : ""
+                        } focus:outline-none`}
+                        size={24}
+                    />
+                </ButtonFilledForIcon>
+                <TooltipWrapper id={tooltipId} isOpen={loading || hovering} />
+            </>
+        );
+    };
+
+    return (
+        <TableForm
+            titleRoute={routes.loginAttempts}
+            data={data}
+            columns={columns}
+            headerAction={headerAction()}
+        />
+    );
+};
+
+export default LoginAttempts;
