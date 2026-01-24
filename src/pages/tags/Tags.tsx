@@ -1,16 +1,16 @@
 import { useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { TableForm } from "../../components/form/TableForm";
-import { CrudActions } from "../../components/table/components/CrudActions";
+import { TableForm } from "@components/form/TableForm";
+import { CrudActions } from "@components/table/components/CrudActions";
 import { routes } from "../../constants/routes";
 import { useApi } from "../../hooks/useApi";
 import { IBaseModel } from "../../interfaces/IBaseModel";
-import { IIngredient } from "../../interfaces/IIngredient";
+import { ITag } from "../../interfaces/ITag";
 
-const Ingredients = () => {
+const Tags = () => {
     const navigate = useNavigate();
 
-    const endpoint = "ingredient";
+    const endpoint = "tag";
     const editLink = (item: IBaseModel) =>
         `/${endpoint.toLocaleLowerCase()}/${item.id}`;
 
@@ -19,7 +19,7 @@ const Ingredients = () => {
         data,
         columnHelper,
         remove,
-    } = useApi<IIngredient, IIngredient>({
+    } = useApi<ITag, ITag>({
         endpoint,
     });
 
@@ -35,7 +35,6 @@ const Ingredients = () => {
             columnHelper.display({
                 header: "Darbības",
                 size: 160,
-                maxSize: 160,
                 cell: ({ row }) => (
                     <CrudActions
                         item={row.original}
@@ -51,19 +50,19 @@ const Ingredients = () => {
         get();
     }, [get]);
 
-    const handleRowClick = (item: IIngredient) => {
+    const handleRowClick = (item: IBaseModel) => {
         navigate(editLink(item));
     };
 
     return (
         <TableForm
-            addRoute={routes.ingredientAdd}
-            titleRoute={routes.ingredients}
-            onRowClick={handleRowClick}
+            addRoute={routes.tagAdd}
+            titleRoute={routes.tags}
             data={data}
             columns={columns}
+            onRowClick={handleRowClick}
         />
     );
 };
 
-export default Ingredients;
+export default Tags;

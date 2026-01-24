@@ -1,14 +1,14 @@
 import { IbmCloudGateKeeper } from "@carbon/icons-react";
+import { ButtonFilled } from "@components/buttons/ButtonFilled";
+import { Input } from "@components/input/Input";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
-import { ButtonFilled } from "../../components/buttons/ButtonFilled";
-import { Input } from "../../components/input/Input";
 import { routes } from "../../constants/routes";
+import { useLoadingOverlay } from "../../hooks/overlay/LoadingOverlayContext";
 import { useApi2 } from "../../hooks/useApi2";
 import { ILoginQueryModel } from "../../interfaces/ILoginQueryModel";
 import { ILoginResponse } from "../../interfaces/ILoginResponse";
-import { useLoadingOverlay } from "../../overlay/LoadingOverlayContext";
 import { LayoutLogin } from "../layouts/LayoutLogin";
 import "./Login.css";
 
@@ -28,7 +28,7 @@ export const Login = () => {
     const handleLogin = async (
         event:
             | React.KeyboardEvent<HTMLInputElement>
-            | React.MouseEvent<HTMLButtonElement>
+            | React.MouseEvent<HTMLButtonElement>,
     ) => {
         event.preventDefault();
         enableGlobalOverlay(true);

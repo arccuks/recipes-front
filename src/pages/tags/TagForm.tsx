@@ -1,16 +1,11 @@
 import { useNavigate } from "react-router-dom";
-import { DefaultForm } from "../../components/form/DefaultForm";
-import { Input } from "../../components/input/Input";
+import { DefaultForm } from "@components/form/DefaultForm";
+import { Input } from "@components/input/Input";
 import { routes } from "../../constants/routes";
 import { IForm } from "../../interfaces/IForm";
-import { IIngredient } from "../../interfaces/IIngredient";
+import { ITag } from "../../interfaces/ITag";
 
-export const IngredientForm = ({
-    item,
-    header,
-    setItem,
-    action,
-}: IForm<IIngredient>) => {
+export const TagForm = ({ item, header, setItem, action }: IForm<ITag>) => {
     const navigate = useNavigate();
 
     const onNameChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -20,7 +15,7 @@ export const IngredientForm = ({
     const handleSaveClick = async () => {
         const success = await action();
         if (success) {
-            navigate(routes.ingredients.url);
+            navigate(routes.tags.url);
         }
     };
 
@@ -32,7 +27,6 @@ export const IngredientForm = ({
             <Input
                 onChange={onNameChange}
                 value={item.name}
-                id="name"
                 label="Nosaukums"
                 onEnter={handleSaveClick}
             />

@@ -1,8 +1,8 @@
 import { Close, Logout, Menu } from "@carbon/icons-react";
 import { useState } from "react";
 import { useAuth } from "../../auth/AuthContext";
-import { ButtonFilled } from "../../components/buttons/ButtonFilled";
-import { UserProfileModal } from "../../components/user-profile/UserProfileModal";
+import { ButtonFilled } from "@components/buttons/ButtonFilled";
+import { UserProfileModal } from "@components/user-profile/UserProfileModal";
 import { AppRoles } from "../../constants/AppRoles";
 import { routes } from "../../constants/routes";
 import { useAccessPermissions } from "../../hooks/useAccessPermissions";

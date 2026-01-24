@@ -1,16 +1,15 @@
 import { useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { TableForm } from "../../components/form/TableForm";
-import { CrudActions } from "../../components/table/components/CrudActions";
+import { TableForm } from "@components/form/TableForm";
+import { CrudActions } from "@components/table/components/CrudActions";
 import { routes } from "../../constants/routes";
 import { useApi } from "../../hooks/useApi";
-import { IBaseModel } from "../../interfaces/IBaseModel";
-import { ITag } from "../../interfaces/ITag";
+import { IBaseModel } from "../../interfaces/IBaseModel.ts";
+import { IPermission } from "../../interfaces/IPermission.ts";
 
-const Tags = () => {
+const Permissions = () => {
     const navigate = useNavigate();
-
-    const endpoint = "tag";
+    const endpoint = "permission";
     const editLink = (item: IBaseModel) =>
         `/${endpoint.toLocaleLowerCase()}/${item.id}`;
 
@@ -19,7 +18,7 @@ const Tags = () => {
         data,
         columnHelper,
         remove,
-    } = useApi<ITag, ITag>({
+    } = useApi<IPermission, IPermission>({
         endpoint,
     });
 
@@ -27,10 +26,6 @@ const Tags = () => {
         return [
             columnHelper.accessor("name", {
                 header: "Nosaukums",
-            }),
-            columnHelper.display({
-                header: "Receptes",
-                cell: ({ row }) => row.original.recipes?.length,
             }),
             columnHelper.display({
                 header: "Darbības",
@@ -56,8 +51,8 @@ const Tags = () => {
 
     return (
         <TableForm
-            addRoute={routes.tagAdd}
-            titleRoute={routes.tags}
+            addRoute={routes.permissionAdd}
+            titleRoute={routes.permissions}
             data={data}
             columns={columns}
             onRowClick={handleRowClick}
@@ -65,4 +60,4 @@ const Tags = () => {
     );
 };
 
-export default Tags;
+export default Permissions;

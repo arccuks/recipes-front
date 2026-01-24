@@ -1,5 +1,5 @@
 import { ReactNode } from "react";
-import { Layout } from "../../app/layouts/Layout";
+import { Layout } from "@app/layouts/Layout";
 import { IRoute } from "../../constants/routes";
 import { ButtonWithRoute } from "../buttons/ButtonWithRoute";
 import { Title } from "../header/Title";

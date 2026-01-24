@@ -1,15 +1,15 @@
+import { Layout } from "@app/layouts/Layout";
 import { AddAlt } from "@carbon/icons-react";
+import { ButtonFilled } from "@components/buttons/ButtonFilled";
+import { Card } from "@components/form/Card";
+import { Title } from "@components/header/Title";
+import { routes } from "@constants/routes";
+import { useLoadingOverlay } from "@hooks/overlay/LoadingOverlayContext";
+import { useApi } from "@hooks/useApi";
+import { IRecipe } from "@interfaces/IRecipe";
+import { IRecipeSearchDto } from "@interfaces/IRecipeSearchDto";
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { ButtonFilled } from "../../components/buttons/ButtonFilled";
-import { Card } from "../../components/form/Card";
-import { Title } from "../../components/header/Title";
-import { routes } from "../../constants/routes";
-import { useApi } from "../../hooks/useApi";
-import { IRecipe } from "../../interfaces/IRecipe";
-import { IRecipeSearchDto } from "../../interfaces/IRecipeSearchDto";
-import { useLoadingOverlay } from "../../overlay/LoadingOverlayContext";
-import { Layout } from "../layouts/Layout";
 import { RecipeCard } from "./components/RecipeCard";
 import { RecipeFilters } from "./components/RecipeFilters";
 
@@ -38,7 +38,7 @@ export const Recipes = () => {
                 <Card className="flex items-center lg:hidden">
                     <Title>Receptes</Title>
                     <ButtonFilled
-                        className="add !p-1 !rounded-full ml-auto lg:hidden"
+                        className="add p-1! rounded-full! ml-auto"
                         tooltip={{ tooltip: "Pievienot" }}
                         onClick={openAdd}
                     >
@@ -48,7 +48,7 @@ export const Recipes = () => {
                 <Card className="flex" maximizeText="Meklētājs">
                     <RecipeFilters get={get} />
                     <ButtonFilled
-                        className="add !p-1 !rounded-full m-auto hidden lg:block"
+                        className="add p-1! rounded-full! m-auto hidden! lg:block!"
                         tooltip={{ tooltip: "Pievienot" }}
                         onClick={openAdd}
                     >

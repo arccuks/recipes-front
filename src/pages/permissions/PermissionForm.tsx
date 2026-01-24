@@ -1,14 +1,19 @@
 import { useNavigate } from "react-router-dom";
-import { DefaultForm } from "../../components/form/DefaultForm";
-import { Input } from "../../components/input/Input";
+import { DefaultForm } from "@components/form/DefaultForm";
+import { Input } from "@components/input/Input";
 import { routes } from "../../constants/routes";
 import { IForm } from "../../interfaces/IForm";
-import { IRole } from "../../interfaces/IRole";
+import { IPermission } from "../../interfaces/IPermission";
 
-export const RoleForm = ({ item, header, setItem, action }: IForm<IRole>) => {
+export const PermissionForm = ({
+    item,
+    header,
+    setItem,
+    action,
+}: IForm<IPermission>) => {
     const navigate = useNavigate();
 
-    const onRoleNameChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const onNameChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         setItem({ ...item, name: event.target.value });
     };
 
@@ -19,14 +24,14 @@ export const RoleForm = ({ item, header, setItem, action }: IForm<IRole>) => {
     const handleSaveClick = async () => {
         const success = await action();
         if (success) {
-            navigate(routes.role.url);
+            navigate(routes.permissions.url);
         }
     };
 
     return (
         <DefaultForm onClick={handleSaveClick} header={header}>
             <Input
-                onChange={onRoleNameChange}
+                onChange={onNameChange}
                 value={item.name}
                 label="Nosaukums"
             />

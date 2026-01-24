@@ -1,9 +1,9 @@
 import { TreeView } from "@carbon/icons-react";
 import { useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { ButtonCrudAction } from "../../components/buttons/ButtonCrudAction";
-import { TableForm } from "../../components/form/TableForm";
-import { CrudActions } from "../../components/table/components/CrudActions";
+import { ButtonCrudAction } from "@components/buttons/ButtonCrudAction";
+import { TableForm } from "@components/form/TableForm";
+import { CrudActions } from "@components/table/components/CrudActions";
 import { routes } from "../../constants/routes";
 import { useApi } from "../../hooks/useApi";
 import { IBaseModel } from "../../interfaces/IBaseModel";

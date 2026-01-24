@@ -1,7 +1,7 @@
 import { Alarm } from "@carbon/icons-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-import { ButtonFilled } from "../../../components/buttons/ButtonFilled";
+import { ButtonFilled } from "@components/buttons/ButtonFilled";
 import { routes } from "../../../constants/routes";
 import { IRecipe } from "../../../interfaces/IRecipe";
 

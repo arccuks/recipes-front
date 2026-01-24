@@ -92,7 +92,7 @@ export const UserProfileModal: React.FC<IUserProfileModal> = ({
             maxWidth="max-w-2xl"
         >
             <div className="p-6">
-                {(loading && !profileData) || true ? (
+                {loading && !profileData ? (
                     <Spinner
                         size="2rem"
                         text="Ielādē profila datus..."

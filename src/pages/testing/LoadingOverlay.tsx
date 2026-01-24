@@ -1,6 +1,6 @@
-import { ButtonFilled } from "../../components/buttons/ButtonFilled";
-import { Spinner } from "../../components/spinner";
-import { useLoadingOverlay } from "../../overlay/LoadingOverlayContext";
+import { ButtonFilled } from "@components/buttons/ButtonFilled";
+import { Spinner } from "@components/spinner";
+import { useLoadingOverlay } from "../../hooks/overlay/LoadingOverlayContext";
 
 export const LoadingOverlay = () => {
     const { showGlobalOverlay, enableGlobalOverlay, showCloseButton } =

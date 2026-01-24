@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
-import { DefaultForm } from "../../components/form/DefaultForm";
-import { Input } from "../../components/input/Input";
+import { DefaultForm } from "@components/form/DefaultForm";
+import { Input } from "@components/input/Input";
 import { routes } from "../../constants/routes";
 import { IForm } from "../../interfaces/IForm";
 import { IUser } from "../../interfaces/IUser";

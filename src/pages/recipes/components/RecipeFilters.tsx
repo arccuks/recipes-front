@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { ButtonFilled } from "../../../components/buttons/ButtonFilled";
-import { ButtonOutlined } from "../../../components/buttons/ButtonOutlined";
-import { Input } from "../../../components/input/Input";
-import { IngredientSelect } from "../../../components/selects/IngredientSelect";
-import { TagSelect } from "../../../components/selects/TagSelect";
-import { RangeSlider } from "../../../components/sliders/RangeSlider";
+import { ButtonFilled } from "@components/buttons/ButtonFilled";
+import { ButtonOutlined } from "@components/buttons/ButtonOutlined";
+import { Input } from "@components/input/Input";
+import { IngredientSelect } from "@components/selects/IngredientSelect";
+import { TagSelect } from "@components/selects/TagSelect";
+import { RangeSlider } from "@components/sliders/RangeSlider";
 import { IRecipeSearchDto } from "../../../interfaces/IRecipeSearchDto";
 import "./RecipeFilters.css";
 

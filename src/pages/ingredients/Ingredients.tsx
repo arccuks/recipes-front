@@ -1,15 +1,16 @@
 import { useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { TableForm } from "../../components/form/TableForm";
-import { CrudActions } from "../../components/table/components/CrudActions";
+import { TableForm } from "@components/form/TableForm";
+import { CrudActions } from "@components/table/components/CrudActions";
 import { routes } from "../../constants/routes";
 import { useApi } from "../../hooks/useApi";
-import { IBaseModel } from "../../interfaces/IBaseModel.ts";
-import { IPermission } from "../../interfaces/IPermission.ts";
+import { IBaseModel } from "../../interfaces/IBaseModel";
+import { IIngredient } from "../../interfaces/IIngredient";
 
-const Permissions = () => {
+const Ingredients = () => {
     const navigate = useNavigate();
-    const endpoint = "permission";
+
+    const endpoint = "ingredient";
     const editLink = (item: IBaseModel) =>
         `/${endpoint.toLocaleLowerCase()}/${item.id}`;
 
@@ -18,7 +19,7 @@ const Permissions = () => {
         data,
         columnHelper,
         remove,
-    } = useApi<IPermission, IPermission>({
+    } = useApi<IIngredient, IIngredient>({
         endpoint,
     });
 
@@ -28,8 +29,13 @@ const Permissions = () => {
                 header: "Nosaukums",
             }),
             columnHelper.display({
+                header: "Receptes",
+                cell: ({ row }) => row.original.recipes?.length,
+            }),
+            columnHelper.display({
                 header: "Darbības",
                 size: 160,
+                maxSize: 160,
                 cell: ({ row }) => (
                     <CrudActions
                         item={row.original}
@@ -45,19 +51,19 @@ const Permissions = () => {
         get();
     }, [get]);
 
-    const handleRowClick = (item: IBaseModel) => {
+    const handleRowClick = (item: IIngredient) => {
         navigate(editLink(item));
     };
 
     return (
         <TableForm
-            addRoute={routes.permissionAdd}
-            titleRoute={routes.permissions}
+            addRoute={routes.ingredientAdd}
+            titleRoute={routes.ingredients}
+            onRowClick={handleRowClick}
             data={data}
             columns={columns}
-            onRowClick={handleRowClick}
         />
     );
 };
 
-export default Permissions;
+export default Ingredients;

@@ -1,5 +1,5 @@
 import { ReactNode } from "react";
-import { Layout } from "../../app/layouts/Layout";
+import { Layout } from "@app/layouts/Layout";
 import { Classname } from "../../utils/Classname";
 import { ButtonFilled } from "../buttons/ButtonFilled";
 import { ButtonGoBack } from "../buttons/ButtonGoBack";

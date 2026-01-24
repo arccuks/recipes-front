@@ -1,8 +1,8 @@
 import { useEffect, useMemo } from "react";
 import { useParams } from "react-router-dom";
-import { ButtonGoBack } from "../../components/buttons/ButtonGoBack";
-import { TableForm } from "../../components/form/TableForm";
-import { CrudActions } from "../../components/table/components/CrudActions";
+import { ButtonGoBack } from "@components/buttons/ButtonGoBack";
+import { TableForm } from "@components/form/TableForm";
+import { CrudActions } from "@components/table/components/CrudActions";
 import { routes } from "../../constants/routes";
 import { useApi } from "../../hooks/useApi";
 import { displayDate } from "../../utils/DateUtils";

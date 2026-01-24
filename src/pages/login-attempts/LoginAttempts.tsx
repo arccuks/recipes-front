@@ -4,9 +4,9 @@ import {
     Renew,
 } from "@carbon/icons-react";
 import { useEffect, useMemo, useState } from "react";
-import { ButtonFilledForIcon } from "../../components/buttons/ButtonFilledForIcon";
-import { TableForm } from "../../components/form/TableForm";
-import { TooltipWrapper } from "../../components/tooltip/TooltipWrapper";
+import { ButtonFilledForIcon } from "@components/buttons/ButtonFilledForIcon";
+import { TableForm } from "@components/form/TableForm";
+import { TooltipWrapper } from "@components/tooltip/TooltipWrapper";
 import { routes } from "../../constants/routes";
 import { useApi } from "../../hooks/useApi";
 import { ILoginAttempt } from "../../interfaces/ILoginAttempt";

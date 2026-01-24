@@ -1,14 +1,14 @@
 import { lazy, Suspense, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { MultiValue } from "react-select";
-import { ButtonFilled } from "../../components/buttons/ButtonFilled";
-import { FileUploader } from "../../components/file-upload/FileUploader";
-import { DefaultForm } from "../../components/form/DefaultForm";
-import { ImagePreview } from "../../components/image/ImagePreview";
-import { Input } from "../../components/input/Input";
-import { IMultiValueOption } from "../../components/selects/BaseMultiSelect";
-import RecipeIngredientSelect from "../../components/selects/RecipeIngredientSelect";
-import { TagSelect } from "../../components/selects/TagSelect";
+import { ButtonFilled } from "@components/buttons/ButtonFilled";
+import { FileUploader } from "@components/file-upload/FileUploader";
+import { DefaultForm } from "@components/form/DefaultForm";
+import { ImagePreview } from "@components/image/ImagePreview";
+import { Input } from "@components/input/Input";
+import { IMultiValueOption } from "@components/selects/BaseMultiSelect";
+import RecipeIngredientSelect from "@components/selects/RecipeIngredientSelect";
+import { TagSelect } from "@components/selects/TagSelect";
 import { routes } from "../../constants/routes";
 import { IIngredient } from "../../interfaces/IIngredient";
 import { IRecipe } from "../../interfaces/IRecipe";
@@ -17,7 +17,7 @@ import { IRecipeIngredient } from "../../interfaces/IRecipeIngredient";
 import { ITag } from "../../interfaces/ITag";
 
 const TextEditor = lazy(
-    () => import("../../components/text-editor/TextEditor")
+    () => import("@components/text-editor/TextEditor")
 );
 
 export const RecipesForm = ({

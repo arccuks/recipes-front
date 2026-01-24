@@ -1,7 +1,7 @@
+import { Layout } from "@app/layouts/Layout";
+import { ButtonFilled } from "@components/buttons/ButtonFilled";
 import { useEffect } from "react";
-import { ButtonFilled } from "../../components/buttons/ButtonFilled";
-import { useLoadingOverlay } from "../../overlay/LoadingOverlayContext";
-import { Layout } from "../layouts/Layout";
+import { useLoadingOverlay } from "../../hooks/overlay/LoadingOverlayContext";
 
 export const Testing = () => {
     const { enableGlobalOverlay: setLoading, enableCloseButton } =
