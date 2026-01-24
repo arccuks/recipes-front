@@ -2,11 +2,15 @@ import { ReactNode } from "react";
 import { getTooltipProps, TooltipInput } from "../../utils/Tooltip";
 
 // Button variants for different use cases
-export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
-export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+export type ButtonVariant =
+    | "primary"
+    | "secondary"
+    | "outline"
+    | "ghost"
+    | "danger";
+export type ButtonSize = "xs" | "sm" | "md" | "lg" | "xl";
 
-export interface IButtonBase
-    extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+export interface IButtonBase extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
     tooltip?: TooltipInput;
     children?: ReactNode;
@@ -50,33 +54,35 @@ const getVariantStyles = (variant: ButtonVariant): string => {
             hover:bg-red-600 hover:border-red-600
             active:bg-red-600 active:scale-95
             focus-visible:ring-2 focus-visible:ring-[var(--color-error)] focus-visible:ring-offset-2
-        `
+        `,
     };
     return variants[variant];
 };
 
 const getSizeStyles = (size: ButtonSize): string => {
     const sizes = {
-        xs: 'px-2 py-1 text-xs min-h-6',
-        sm: 'px-3 py-1.5 text-sm min-h-8',
-        md: 'px-4 py-2 text-sm min-h-10',
-        lg: 'px-6 py-3 text-base min-h-12',
-        xl: 'px-8 py-4 text-lg min-h-14'
+        xs: "px-2 py-1 text-xs min-h-6",
+        sm: "px-3 py-1.5 text-sm min-h-8",
+        md: "px-4 py-2 text-sm min-h-10",
+        lg: "px-6 py-3 text-base min-h-12",
+        xl: "px-8 py-4 text-lg min-h-14",
     };
     return sizes[size];
 };
 
 const LoadingSpinner = ({ size }: { size: ButtonSize }) => {
     const spinnerSize = {
-        xs: 'w-3 h-3',
-        sm: 'w-4 h-4',
-        md: 'w-4 h-4',
-        lg: 'w-5 h-5',
-        xl: 'w-6 h-6'
+        xs: "w-3 h-3",
+        sm: "w-4 h-4",
+        md: "w-4 h-4",
+        lg: "w-5 h-5",
+        xl: "w-6 h-6",
     }[size];
 
     return (
-        <div className={`${spinnerSize} animate-spin rounded-full border-2 border-current border-t-transparent`} />
+        <div
+            className={`${spinnerSize} animate-spin rounded-full border-2 border-current border-t-transparent`}
+        />
     );
 };
 
@@ -87,8 +93,8 @@ export const ButtonBase = ({
     className = "",
     tooltip = { tooltip: "" },
     children,
-    variant = 'primary',
-    size = 'md',
+    variant = "primary",
+    size = "md",
     leftIcon,
     rightIcon,
     fullWidth = false,
@@ -119,17 +125,19 @@ export const ButtonBase = ({
         getSizeStyles(size),
 
         // Width styles
-        fullWidth ? 'w-full' : '',
+        fullWidth ? "w-full" : "",
 
         // Custom className - moved before disabled styles to allow overrides
         className,
 
         // Disabled styles
-        (disabled || loading) ? `
-            opacity-50 cursor-not-allowed pointer-events-none
+        disabled || loading
+            ? `
+            opacity-50 cursor-not-allowed hover:cursor-not-allowed
             !bg-[var(--color-surface-alt)] !text-[var(--color-text-secondary)]
             !border-[var(--color-border)]
-        ` : '',
+        `
+            : "",
     ]
         .filter(Boolean)
         .join(" ");
@@ -150,9 +158,9 @@ export const ButtonBase = ({
                 </>
             ) : (
                 <>
-                    {leftIcon && <span className="flex-shrink-0">{leftIcon}</span>}
+                    {leftIcon && <span className="shrink-0">{leftIcon}</span>}
                     {children && <span>{children}</span>}
-                    {rightIcon && <span className="flex-shrink-0">{rightIcon}</span>}
+                    {rightIcon && <span className="shrink-0">{rightIcon}</span>}
                 </>
             )}
         </button>

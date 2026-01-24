@@ -20,7 +20,7 @@ export const Input = ({
     const inputRef = useRef<HTMLInputElement>(null);
 
     const handleEnterKeyDown = (
-        event: React.KeyboardEvent<HTMLInputElement>
+        event: React.KeyboardEvent<HTMLInputElement>,
     ) => {
         if (props.onKeyDown) {
             props.onKeyDown(event);
@@ -52,7 +52,7 @@ export const Input = ({
 
     return (
         <div className={iwClass.classname}>
-            <Label label={label} />
+            <Label label={label} className="mb-1" />
             <input
                 ref={inputRef}
                 className={cn.classname}

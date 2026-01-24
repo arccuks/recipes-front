@@ -2,9 +2,11 @@ import { Locked } from "@carbon/icons-react";
 import React, { useState } from "react";
 import { toast } from "react-toastify";
 import { useUserProfileApi } from "../../services/userProfileService";
+import { Alert } from "../alert";
 import { ButtonFilled } from "../buttons/ButtonFilled";
 import { Card } from "../form/Card";
 import { Input } from "../input/Input";
+import { FormHeader } from "./FormHeader";
 
 interface PasswordFormData {
     currentPassword: string;
@@ -29,12 +31,12 @@ export const PasswordChangeForm: React.FC<IPasswordChangeForm> = ({
 
     const handlePasswordChange = async () => {
         if (passwordForm.newPassword !== passwordForm.confirmPassword) {
-            toast.error("New password and confirmation do not match");
+            toast.error("Jaunā parole un apstiprinājums nesakrīt");
             return;
         }
 
         if (passwordForm.newPassword.length < 6) {
-            toast.error("Password must be at least 6 characters long");
+            toast.error("Parolei jābūt vismaz 6 simbolus garai");
             return;
         }
 
@@ -47,13 +49,15 @@ export const PasswordChangeForm: React.FC<IPasswordChangeForm> = ({
                     newPassword: "",
                     confirmPassword: "",
                 });
-                toast.success("Password changed successfully!");
+                toast.success("Parole veiksmīgi nomainīta!");
             } else {
-                toast.error("Failed to change password");
+                toast.error("Neizdevās nomainīt paroli");
             }
         } catch (error) {
             toast.error(
-                error instanceof Error ? error.message : "Failed to change password"
+                error instanceof Error
+                    ? error.message
+                    : "Neizdevās nomainīt paroli",
             );
         } finally {
             setLoading(false);
@@ -64,19 +68,12 @@ export const PasswordChangeForm: React.FC<IPasswordChangeForm> = ({
         return (
             <Card>
                 <div className="space-y-4">
-                    <h3 className="text-lg font-semibold text-(--color-text-primary)">
-                        Change Password
-                    </h3>
-                    <div className="text-center py-8">
-                        <div className="text-(--color-text-secondary) mb-4">
-                            <Locked size={48} className="mx-auto mb-2 opacity-50" />
-                            Password changes are not available for OAuth users.
-                        </div>
-                        <p className="text-sm text-(--color-text-secondary)">
-                            You're signed in with {oauthProvider}. Please use your
-                            OAuth provider to manage your password.
-                        </p>
-                    </div>
+                    <FormHeader title="Mainīt paroli" />
+                    <Alert variant="info" title="Paroles maiņa nav pieejama">
+                        Jūs esat pieteicies ar {oauthProvider}. Lūdzu,
+                        izmantojiet savu OAuth pakalpojumu, lai pārvaldītu
+                        paroli.
+                    </Alert>
                 </div>
             </Card>
         );
@@ -85,12 +82,26 @@ export const PasswordChangeForm: React.FC<IPasswordChangeForm> = ({
     return (
         <Card>
             <div className="space-y-4">
-                <h3 className="text-lg font-semibold text-(--color-text-primary)">
-                    Change Password
-                </h3>
+                <FormHeader
+                    title="Mainīt paroli"
+                    action={
+                        <ButtonFilled
+                            onClick={handlePasswordChange}
+                            disabled={
+                                loading ||
+                                !passwordForm.currentPassword ||
+                                !passwordForm.newPassword ||
+                                !passwordForm.confirmPassword
+                            }
+                            leftIcon={<Locked size={16} />}
+                        >
+                            {loading ? "Maina..." : "Mainīt"}
+                        </ButtonFilled>
+                    }
+                />
 
                 <Input
-                    label="Current Password"
+                    label="Pašreizējā parole"
                     type="password"
                     value={passwordForm.currentPassword}
                     onChange={(e) =>
@@ -99,10 +110,10 @@ export const PasswordChangeForm: React.FC<IPasswordChangeForm> = ({
                             currentPassword: e.target.value,
                         }))
                     }
-                    placeholder="Enter your current password"
+                    placeholder="Ievadiet pašreizējo paroli"
                 />
                 <Input
-                    label="New Password"
+                    label="Jaunā parole"
                     type="password"
                     value={passwordForm.newPassword}
                     onChange={(e) =>
@@ -111,10 +122,10 @@ export const PasswordChangeForm: React.FC<IPasswordChangeForm> = ({
                             newPassword: e.target.value,
                         }))
                     }
-                    placeholder="Enter new password (min 6 characters)"
+                    placeholder="Ievadiet jauno paroli (min 6 simboli)"
                 />
                 <Input
-                    label="Confirm New Password"
+                    label="Apstiprināt jauno paroli"
                     type="password"
                     value={passwordForm.confirmPassword}
                     onChange={(e) =>
@@ -123,23 +134,8 @@ export const PasswordChangeForm: React.FC<IPasswordChangeForm> = ({
                             confirmPassword: e.target.value,
                         }))
                     }
-                    placeholder="Confirm your new password"
+                    placeholder="Apstipriniet jauno paroli"
                 />
-
-                <div className="flex justify-end">
-                    <ButtonFilled
-                        onClick={handlePasswordChange}
-                        disabled={
-                            loading ||
-                            !passwordForm.currentPassword ||
-                            !passwordForm.newPassword ||
-                            !passwordForm.confirmPassword
-                        }
-                        leftIcon={<Locked size={16} />}
-                    >
-                        {loading ? "Changing..." : "Change Password"}
-                    </ButtonFilled>
-                </div>
             </div>
         </Card>
     );

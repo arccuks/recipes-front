@@ -1,3 +1,4 @@
+import { LayoutLogin } from "@/app/layouts/LayoutLogin";
 import { IbmCloudGateKeeper } from "@carbon/icons-react";
 import { ButtonFilled } from "@components/buttons/ButtonFilled";
 import { Input } from "@components/input/Input";
@@ -9,7 +10,6 @@ import { useLoadingOverlay } from "../../hooks/overlay/LoadingOverlayContext";
 import { useApi2 } from "../../hooks/useApi2";
 import { ILoginQueryModel } from "../../interfaces/ILoginQueryModel";
 import { ILoginResponse } from "../../interfaces/ILoginResponse";
-import { LayoutLogin } from "../layouts/LayoutLogin";
 import "./Login.css";
 
 export const Login = () => {
@@ -62,7 +62,7 @@ export const Login = () => {
     return (
         <LayoutLogin className="flex flex-col grow login">
             <section className="flex flex-col grow items-center place-content-center">
-                <div className="flex flex-col gap-6 p-8 w-3xs bg-[var(--color-surface)] rounded-lg border-1 border-[var(--color-border)] shadow-lg">
+                <div className="flex flex-col gap-6 p-8 w-3xs bg-(--color-surface) rounded-lg border border-(--color-border) shadow-lg">
                     {/* Traditional Login Form */}
                     <form className="flex flex-col gap-4">
                         <Input
@@ -89,11 +89,11 @@ export const Login = () => {
 
                     {/* Divider */}
                     <div className="flex items-center gap-3">
-                        <div className="flex-1 h-px bg-[var(--color-border)]"></div>
-                        <span className="text-sm text-[var(--color-text-secondary)]">
+                        <div className="flex-1 h-px bg-(--color-border)"></div>
+                        <span className="text-sm text-(--color-text-secondary)">
                             vai
                         </span>
-                        <div className="flex-1 h-px bg-[var(--color-border)]"></div>
+                        <div className="flex-1 h-px bg-(--color-border)"></div>
                     </div>
 
                     <div className="flex flex-col gap-3">

@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
+import { Tab } from "./Tab";
 
-export interface ITab<T extends string = string> {
+export interface ITabItem<T extends string = string> {
     id: T;
     label: string;
     icon?: ReactNode;
@@ -9,7 +10,7 @@ export interface ITab<T extends string = string> {
 }
 
 export interface ITabs<T extends string = string> {
-    tabs: ITab<T>[];
+    tabs: ITabItem<T>[];
     activeTab: T;
     onTabChange: (tab: T) => void;
     className?: string;
@@ -25,30 +26,19 @@ export const Tabs = <T extends string = string>({
 
     return (
         <div className={className}>
-            <div className="flex space-x-2 border-b border-(--color-border) pb-4">
-                {tabs.map((tab) => {
-                    const isActive = activeTab === tab.id;
-
-                    return (
-                        <button
+            <div className="relative border-b border-(--color-border)">
+                <div className="flex">
+                    {tabs.map((tab) => (
+                        <Tab
                             key={tab.id}
-                            onClick={() => !tab.disabled && onTabChange(tab.id)}
+                            label={tab.label}
+                            icon={tab.icon}
                             disabled={tab.disabled}
-                            className={`
-                                flex items-center gap-2 px-4 py-2 rounded-lg font-medium
-                                transition-colors cursor-pointer
-                                ${isActive
-                                    ? "bg-(--color-accent) text-white"
-                                    : "text-(--color-text-secondary) hover:bg-(--color-surface-alt) hover:text-(--color-text-primary)"
-                                }
-                                ${tab.disabled ? "opacity-50 cursor-not-allowed" : ""}
-                            `}
-                        >
-                            {tab.icon}
-                            {tab.label}
-                        </button>
-                    );
-                })}
+                            isActive={activeTab === tab.id}
+                            onClick={() => onTabChange(tab.id)}
+                        />
+                    ))}
+                </div>
             </div>
             <div className="mt-6">{activeContent}</div>
         </div>

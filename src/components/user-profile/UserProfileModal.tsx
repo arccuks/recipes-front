@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import { IUserProfile } from "../../interfaces/IUserProfile";
 import { useUserProfileApi } from "../../services/userProfileService";
+import { Alert } from "../alert";
 import { Modal } from "../modal/Modal";
 import { Spinner } from "../spinner";
 import { ITab, Tabs } from "../tabs";
@@ -33,13 +34,13 @@ export const UserProfileModal: React.FC<IUserProfileModal> = ({
             if (response?.data) {
                 setProfileData(response.data);
             } else {
-                toast.error("Failed to load profile data");
+                toast.error("Neizdevās ielādēt profila datus");
             }
         } catch (error) {
             toast.error(
                 error instanceof Error
                     ? error.message
-                    : "Failed to load profile data",
+                    : "Neizdevās ielādēt profila datus",
             );
         } finally {
             setLoading(false);
@@ -61,7 +62,7 @@ export const UserProfileModal: React.FC<IUserProfileModal> = ({
         ? [
               {
                   id: "profile",
-                  label: "Profile",
+                  label: "Profils",
                   icon: <User size={16} />,
                   content: (
                       <UserDataForm
@@ -72,7 +73,7 @@ export const UserProfileModal: React.FC<IUserProfileModal> = ({
               },
               {
                   id: "password",
-                  label: "Password",
+                  label: "Parole",
                   icon: <Locked size={16} />,
                   disabled: !!profileData.oauthProvider,
                   content: (
@@ -84,6 +85,32 @@ export const UserProfileModal: React.FC<IUserProfileModal> = ({
           ]
         : [];
 
+    const modalContent = () => {
+        if (loading) {
+            return (
+                <Spinner
+                    size="2rem"
+                    text="Ielādē profila datus..."
+                    className="py-8"
+                />
+            );
+        }
+
+        if (!profileData) {
+            return (
+                <Alert variant="warning">Neizdevās ielādēt profila datus</Alert>
+            );
+        }
+
+        return (
+            <Tabs<ProfileTab>
+                tabs={tabs}
+                activeTab={activeTab}
+                onTabChange={setActiveTab}
+            />
+        );
+    };
+
     return (
         <Modal
             isOpen={isOpen}
@@ -91,25 +118,7 @@ export const UserProfileModal: React.FC<IUserProfileModal> = ({
             title="Lietotāja profils"
             maxWidth="max-w-2xl"
         >
-            <div className="p-6">
-                {loading && !profileData ? (
-                    <Spinner
-                        size="2rem"
-                        text="Ielādē profila datus..."
-                        className="py-8"
-                    />
-                ) : profileData ? (
-                    <Tabs<ProfileTab>
-                        tabs={tabs}
-                        activeTab={activeTab}
-                        onTabChange={setActiveTab}
-                    />
-                ) : (
-                    <div className="text-center py-8 text-(--color-text-secondary)">
-                        Failed to load profile data
-                    </div>
-                )}
-            </div>
+            <div className="p-6">{modalContent()}</div>
         </Modal>
     );
 };

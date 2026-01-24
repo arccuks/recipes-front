@@ -2,6 +2,7 @@ import { Close } from "@carbon/icons-react";
 import React, { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { Classname } from "../../utils/Classname";
+import { ButtonBase } from "../buttons/ButtonBase";
 
 export interface IModal {
     isOpen: boolean;
@@ -20,7 +21,6 @@ export const Modal: React.FC<IModal> = ({
     maxWidth = "max-w-md",
     className,
 }) => {
-    // Handle escape key press
     useEffect(() => {
         const handleEscape = (event: KeyboardEvent) => {
             if (event.key === "Escape") {
@@ -68,12 +68,14 @@ export const Modal: React.FC<IModal> = ({
                         <h2 className="text-xl font-semibold text-(--color-text-primary)">
                             {title}
                         </h2>
-                        <button
+                        <ButtonBase
                             onClick={onClose}
-                            className="p-1 rounded-full hover:bg-(--color-surface-alt) text-(--color-text-secondary) hover:text-(--color-text-primary) transition-colors"
+                            variant="ghost"
+                            size="sm"
+                            className="p-1! min-h-0! rounded-full"
                         >
                             <Close size={20} />
-                        </button>
+                        </ButtonBase>
                     </div>
                 )}
                 <div className="overflow-auto max-h-[calc(90vh-80px)]">

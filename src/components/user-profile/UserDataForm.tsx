@@ -1,12 +1,17 @@
 import { Save } from "@carbon/icons-react";
 import React, { useEffect, useState } from "react";
 import { toast } from "react-toastify";
-import { IUpdateProfileRequest, IUserProfile } from "../../interfaces/IUserProfile";
+import {
+    IUpdateProfileRequest,
+    IUserProfile,
+} from "../../interfaces/IUserProfile";
 import { useUserProfileApi } from "../../services/userProfileService";
 import { Badge } from "../badge/Badge";
 import { ButtonFilled } from "../buttons/ButtonFilled";
 import { Card } from "../form/Card";
 import { Input } from "../input/Input";
+import { FieldGroup } from "./FieldGroup";
+import { FormHeader } from "./FormHeader";
 
 interface ProfileFormData {
     name: string;
@@ -63,13 +68,15 @@ export const UserDataForm: React.FC<IUserDataForm> = ({
             const response = await updateUserProfile(updates);
             if (response?.data?.user) {
                 onProfileUpdated?.(response.data.user);
-                toast.success("Profile updated successfully!");
+                toast.success("Profils veiksmīgi atjaunināts!");
             } else {
-                toast.error("Failed to update profile");
+                toast.error("Neizdevās atjaunināt profilu");
             }
         } catch (error) {
             toast.error(
-                error instanceof Error ? error.message : "Failed to update profile"
+                error instanceof Error
+                    ? error.message
+                    : "Neizdevās atjaunināt profilu",
             );
         } finally {
             setLoading(false);
@@ -79,43 +86,75 @@ export const UserDataForm: React.FC<IUserDataForm> = ({
     return (
         <Card>
             <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                    <h3 className="text-lg font-semibold text-(--color-text-primary)">
-                        Profile Information
-                    </h3>
-                    <ButtonFilled
-                        onClick={handleProfileUpdate}
-                        disabled={loading}
-                        leftIcon={<Save size={16} />}
-                    >
-                        {loading ? "Saving..." : "Save"}
-                    </ButtonFilled>
-                </div>
+                <FormHeader
+                    title="Profila informācija"
+                    action={
+                        <ButtonFilled
+                            onClick={handleProfileUpdate}
+                            disabled={loading}
+                            leftIcon={<Save size={16} />}
+                        >
+                            {loading ? "Saglabā..." : "Saglabāt"}
+                        </ButtonFilled>
+                    }
+                />
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <Input
-                        label="Username"
+                        label="Lietotājvārds"
                         value={profileData.username}
                         readOnly={true}
                         className="bg-(--color-surface-alt) cursor-not-allowed"
                     />
-                    <div className="space-y-1">
-                        <label className="block text-sm font-medium text-(--color-text-primary)">
-                            Authentication Method
-                        </label>
-                        <div className="flex items-center gap-2">
-                            <Badge
-                                variant={profileData.oauthProvider ? "success" : "secondary"}
-                                size="sm"
-                            >
-                                {profileData.oauthProvider
-                                    ? `OAuth (${profileData.oauthProvider})`
-                                    : "Local Login"}
-                            </Badge>
+                    <FieldGroup label="Autentifikācijas metode">
+                        <div className="flex flex-wrap gap-2 mt-1">
+                            {profileData.oauthProvider ? (
+                                <Badge variant="success" size="sm">
+                                    OAuth ({profileData.oauthProvider})
+                                </Badge>
+                            ) : (
+                                <Badge variant="secondary" size="sm">
+                                    Lokālā
+                                </Badge>
+                            )}
                         </div>
-                    </div>
+                    </FieldGroup>
                     <Input
-                        label="Name"
+                        label="E-pasts"
+                        type="email"
+                        value={profileForm.email}
+                        onChange={(e) =>
+                            setProfileForm((prev) => ({
+                                ...prev,
+                                email: e.target.value,
+                            }))
+                        }
+                    />
+                    <FieldGroup label="Lietotāja lomas">
+                        <div className="flex flex-wrap gap-2 mt-1">
+                            {profileData.roles.length > 0 ? (
+                                profileData.roles.map((role, index) => (
+                                    <Badge
+                                        key={index}
+                                        variant={
+                                            role.toLowerCase() === "admin"
+                                                ? "warning"
+                                                : "default"
+                                        }
+                                        size="sm"
+                                    >
+                                        {role}
+                                    </Badge>
+                                ))
+                            ) : (
+                                <Badge variant="secondary" size="sm">
+                                    Nav piešķirtas lomas
+                                </Badge>
+                            )}
+                        </div>
+                    </FieldGroup>
+                    <Input
+                        label="Vārds"
                         value={profileForm.name}
                         onChange={(e) =>
                             setProfileForm((prev) => ({
@@ -125,7 +164,7 @@ export const UserDataForm: React.FC<IUserDataForm> = ({
                         }
                     />
                     <Input
-                        label="Surname"
+                        label="Uzvārds"
                         value={profileForm.surname}
                         onChange={(e) =>
                             setProfileForm((prev) => ({
@@ -134,42 +173,6 @@ export const UserDataForm: React.FC<IUserDataForm> = ({
                             }))
                         }
                     />
-                    <div className="md:col-span-2">
-                        <Input
-                            label="Email"
-                            type="email"
-                            value={profileForm.email}
-                            onChange={(e) =>
-                                setProfileForm((prev) => ({
-                                    ...prev,
-                                    email: e.target.value,
-                                }))
-                            }
-                        />
-                    </div>
-                </div>
-
-                <div className="space-y-1">
-                    <label className="block text-sm font-medium text-(--color-text-primary)">
-                        User Roles
-                    </label>
-                    <div className="flex flex-wrap gap-2">
-                        {profileData.roles.length > 0 ? (
-                            profileData.roles.map((role, index) => (
-                                <Badge
-                                    key={index}
-                                    variant={role.toLowerCase() === "admin" ? "warning" : "default"}
-                                    size="sm"
-                                >
-                                    {role}
-                                </Badge>
-                            ))
-                        ) : (
-                            <Badge variant="secondary" size="sm">
-                                No roles assigned
-                            </Badge>
-                        )}
-                    </div>
                 </div>
             </div>
         </Card>
