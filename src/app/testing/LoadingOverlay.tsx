@@ -1,6 +1,6 @@
 import { ButtonFilled } from "../../components/buttons/ButtonFilled";
+import { Spinner } from "../../components/spinner";
 import { useLoadingOverlay } from "../../overlay/LoadingOverlayContext";
-import "./LoadingOverlay.css";
 
 export const LoadingOverlay = () => {
     const { showGlobalOverlay, enableGlobalOverlay, showCloseButton } =
@@ -11,15 +11,8 @@ export const LoadingOverlay = () => {
     }
 
     return (
-        <div className="loading-overlay absolute bg-[var(--color-surface-alt)] w-full h-full flex flex-col gap-4 items-center justify-center z-1">
-            <div className="spinner-border spinner-border--outer">
-                <div className="spinner">
-                    <div className="spinner-border spinner-border--inner"></div>
-                </div>
-            </div>
-            <span className="text-[var(--color-text-primary)]">
-                Notiek datu ielāde...
-            </span>
+        <div className="loading-overlay absolute bg-(--color-surface-alt) w-full h-full flex flex-col gap-4 items-center justify-center z-1">
+            <Spinner text="Notiek datu ielāde..." />
             {showCloseButton && (
                 <ButtonFilled onClick={() => enableGlobalOverlay(false)}>
                     Aizvērt

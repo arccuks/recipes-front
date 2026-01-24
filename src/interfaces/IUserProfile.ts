@@ -5,7 +5,7 @@ export interface IUserProfile {
     surname: string;
     email: string;
     roles: string[];
-    oauthProvider?: string | null;
+    oauthProvider?: string;
 }
 
 export interface IUpdateProfileRequest {

@@ -18,39 +18,39 @@ export const Modal: React.FC<IModal> = ({
     children,
     title,
     maxWidth = "max-w-md",
-    className
+    className,
 }) => {
     // Handle escape key press
     useEffect(() => {
         const handleEscape = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') {
+            if (event.key === "Escape") {
                 onClose();
             }
         };
 
         if (isOpen) {
-            document.addEventListener('keydown', handleEscape);
-            document.body.style.overflow = 'hidden';
+            document.addEventListener("keydown", handleEscape);
+            document.body.style.overflow = "hidden";
         }
 
         return () => {
-            document.removeEventListener('keydown', handleEscape);
-            document.body.style.overflow = 'unset';
+            document.removeEventListener("keydown", handleEscape);
+            document.body.style.overflow = "unset";
         };
     }, [isOpen, onClose]);
 
     if (!isOpen) return null;
 
     const modalCn = new Classname(
-        `fixed inset-0 z-50 flex items-center justify-center p-4`
+        `fixed inset-0 z-50 flex items-center justify-center p-4`,
     );
 
     const backdropCn = new Classname(
-        `fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm`
+        `fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm`,
     );
 
     const contentCn = new Classname(
-        `relative bg-[var(--color-surface)] rounded-xl shadow-[var(--shadow-card)] w-full ${maxWidth} max-h-[90vh] overflow-hidden`
+        `relative bg-[var(--color-surface)] rounded-xl shadow-[var(--shadow-card)] w-full ${maxWidth} max-h-[90vh] overflow-hidden`,
     ).add(className);
 
     const handleBackdropClick = (e: React.MouseEvent) => {
@@ -64,13 +64,13 @@ export const Modal: React.FC<IModal> = ({
             <div className={backdropCn.classname} />
             <div className={contentCn.classname}>
                 {title && (
-                    <div className="flex items-center justify-between p-4 border-b border-[var(--color-border)]">
-                        <h2 className="text-xl font-semibold text-[var(--color-text-primary)]">
+                    <div className="flex items-center justify-between p-4 border-b border-(--color-border)">
+                        <h2 className="text-xl font-semibold text-(--color-text-primary)">
                             {title}
                         </h2>
                         <button
                             onClick={onClose}
-                            className="p-1 rounded-full hover:bg-[var(--color-surface-alt)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors"
+                            className="p-1 rounded-full hover:bg-(--color-surface-alt) text-(--color-text-secondary) hover:text-(--color-text-primary) transition-colors"
                         >
                             <Close size={20} />
                         </button>
@@ -81,6 +81,6 @@ export const Modal: React.FC<IModal> = ({
                 </div>
             </div>
         </div>,
-        document.body
+        document.body,
     );
 };
