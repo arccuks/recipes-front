@@ -7,7 +7,8 @@ export type ButtonVariant =
     | "secondary"
     | "outline"
     | "ghost"
-    | "danger";
+    | "danger"
+    | "dark";
 export type ButtonSize = "xs" | "sm" | "md" | "lg" | "xl";
 
 export interface IButtonBase extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -54,6 +55,12 @@ const getVariantStyles = (variant: ButtonVariant): string => {
             hover:bg-red-600 hover:border-red-600
             active:bg-red-600 active:scale-95
             focus-visible:ring-2 focus-visible:ring-[var(--color-error)] focus-visible:ring-offset-2
+        `,
+        dark: `
+            bg-[var(--color-surface)] text-[var(--color-text-primary)] border border-[var(--color-border)]
+            hover:bg-[var(--color-surface-elevated)] hover:border-[var(--color-text-secondary)]
+            active:bg-[var(--color-surface-elevated)] active:scale-95
+            focus-visible:ring-2 focus-visible:ring-[var(--color-border)] focus-visible:ring-offset-2
         `,
     };
     return variants[variant];

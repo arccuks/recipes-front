@@ -1,6 +1,6 @@
+import { ButtonCircle } from "@/components/buttons/ButtonCircle";
 import { Layout } from "@app/layouts/Layout";
-import { AddAlt } from "@carbon/icons-react";
-import { ButtonFilled } from "@components/buttons/ButtonFilled";
+import { Add } from "@carbon/icons-react";
 import { Card } from "@components/form/Card";
 import { Title } from "@components/header/Title";
 import { routes } from "@constants/routes";
@@ -37,23 +37,24 @@ export const Recipes = () => {
             <div className="px-4 lg:px-8 flex flex-col gap-2 lg:gap-4 py-3 lg:py-4 overflow-auto [scrollbar-color:var(--color-scrollbar)]">
                 <Card className="flex items-center lg:hidden">
                     <Title>Receptes</Title>
-                    <ButtonFilled
-                        className="add p-1! rounded-full! ml-auto"
+                    <ButtonCircle
+                        className="ml-auto"
                         tooltip={{ tooltip: "Pievienot" }}
                         onClick={openAdd}
                     >
-                        <AddAlt size={32} />
-                    </ButtonFilled>
+                        <Add size={16} />
+                    </ButtonCircle>
                 </Card>
                 <Card className="flex" maximizeText="Meklētājs">
                     <RecipeFilters get={get} />
-                    <ButtonFilled
-                        className="add p-1! rounded-full! m-auto hidden! lg:block!"
-                        tooltip={{ tooltip: "Pievienot" }}
-                        onClick={openAdd}
-                    >
-                        <AddAlt size={32} />
-                    </ButtonFilled>
+                    <div className=" items-center hidden! lg:flex! border-l border-(--color-border) pl-4">
+                        <ButtonCircle
+                            tooltip={{ tooltip: "Pievienot" }}
+                            onClick={openAdd}
+                        >
+                            <Add size={24} />
+                        </ButtonCircle>
+                    </div>
                 </Card>
                 <Card className="flex flex-wrap gap-4 justify-center">
                     {data.map((recipe, index) => (

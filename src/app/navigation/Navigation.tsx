@@ -1,8 +1,8 @@
 import { Close, Logout, Menu } from "@carbon/icons-react";
+import { ButtonCircle } from "@components/buttons/ButtonCircle";
+import { UserProfileModal } from "@components/user-profile/UserProfileModal";
 import { useState } from "react";
 import { useAuth } from "../../auth/AuthContext";
-import { ButtonFilled } from "@components/buttons/ButtonFilled";
-import { UserProfileModal } from "@components/user-profile/UserProfileModal";
 import { AppRoles } from "../../constants/AppRoles";
 import { routes } from "../../constants/routes";
 import { useAccessPermissions } from "../../hooks/useAccessPermissions";
@@ -56,7 +56,7 @@ export const Navigation = () => {
                     </NavList>
                 </div>
 
-                <div className="user-actions ml-auto">
+                <div className="flex items-center ml-auto">
                     <span className="mr-2">
                         Sveiks,{" "}
                         <span
@@ -67,7 +67,7 @@ export const Navigation = () => {
                         </span>
                         !
                     </span>
-                    <ButtonFilled
+                    <ButtonCircle
                         onClick={logout}
                         tooltip={{ tooltip: "Iziet" }}
                         leftIcon={<Logout />}
