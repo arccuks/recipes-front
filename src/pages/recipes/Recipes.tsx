@@ -38,7 +38,7 @@ export const Recipes = () => {
                 <Card className="flex items-center lg:hidden">
                     <Title>Receptes</Title>
                     <ButtonCircle
-                        className="ml-auto"
+                        className="p-1! ml-auto"
                         tooltip={{ tooltip: "Pievienot" }}
                         onClick={openAdd}
                     >
@@ -49,6 +49,7 @@ export const Recipes = () => {
                     <RecipeFilters get={get} />
                     <div className=" items-center hidden! lg:flex! border-l border-(--color-border) pl-4">
                         <ButtonCircle
+                            className="p-1!"
                             tooltip={{ tooltip: "Pievienot" }}
                             onClick={openAdd}
                         >

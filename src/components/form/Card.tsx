@@ -15,7 +15,7 @@ export const Card = ({
 }: ICard) => {
     const [minimized, setMinimized] = useState(false);
     const cn = new Classname(
-        `bg-[var(--color-surface-alt)] p-2 lg:p-4 rounded-xl shadow-[var(--shadow-card)] relative`
+        `bg-[var(--color-surface-alt)] p-2 lg:p-4 rounded-xl shadow-[var(--shadow-card)] relative`,
     )
         .add(className)
         .add("hidden", !!maximizeText && minimized);
@@ -27,7 +27,7 @@ export const Card = ({
     return (
         <>
             <div
-                className={`bg-[var(--color-surface)] rounded-full p-1 text-[var(--color-text-primary)] ml-auto hover:bg-[var(--color-surface-alt)] cursor-pointer ${
+                className={`bg-(--color-surface) rounded-full p-1 text-(--color-text-primary) ml-auto hover:bg-(--color-surface-alt) cursor-pointer ${
                     maximizeText && minimized ? "block" : "hidden"
                 }`}
                 {...getTooltipProps({ tooltip: maximizeText, place: "left" })}
@@ -42,7 +42,7 @@ export const Card = ({
                             place: "left",
                         })}
                         size={16}
-                        className="absolute bg-[var(--color-background)] rounded-full p-1 right-1 top-1 text-[var(--color-text-primary)] hover:bg-[var(--color-surface)] cursor-pointer"
+                        className="absolute bg-(--color-background) rounded-full p-1 right-1 top-1 text-(--color-text-primary) hover:bg-(--color-surface) cursor-pointer"
                         onClick={onClick}
                     />
                 )}

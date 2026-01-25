@@ -1,12 +1,12 @@
+import { ButtonCircle } from "@/components/buttons/ButtonCircle";
 import {
     CheckmarkFilled,
     CheckmarkFilledError,
     Renew,
 } from "@carbon/icons-react";
-import { useEffect, useMemo, useState } from "react";
-import { ButtonFilledForIcon } from "@components/buttons/ButtonFilledForIcon";
 import { TableForm } from "@components/form/TableForm";
 import { TooltipWrapper } from "@components/tooltip/TooltipWrapper";
+import { useEffect, useMemo, useState } from "react";
 import { routes } from "../../constants/routes";
 import { useApi } from "../../hooks/useApi";
 import { ILoginAttempt } from "../../interfaces/ILoginAttempt";
@@ -45,7 +45,7 @@ const LoginAttempts = () => {
                     if (getValue()) {
                         return (
                             <CheckmarkFilled
-                                className="text-[var(--color-success)]"
+                                className="text-(--color-success)"
                                 {...getTooltipProps({ tooltip: "Veiksmīgi" })}
                             />
                         );
@@ -53,7 +53,7 @@ const LoginAttempts = () => {
 
                     return (
                         <CheckmarkFilledError
-                            className="text-[var(--color-error)]"
+                            className="text-(--color-error)"
                             {...getTooltipProps({ tooltip: "Neveiksmīgi" })}
                         />
                     );
@@ -79,7 +79,7 @@ const LoginAttempts = () => {
     const headerAction = () => {
         return (
             <>
-                <ButtonFilledForIcon
+                <ButtonCircle
                     onClick={() => post()}
                     tooltip={{
                         tooltip: getTooltip(),
@@ -91,13 +91,17 @@ const LoginAttempts = () => {
                     onTouchEnd={() => setHovering(false)}
                 >
                     <Renew
-                        className={`text-[var(--color-text-primary)] cursor-pointer transition-transform ${
+                        className={`text-(--color-text-primary) cursor-pointer transition-transform ${
                             loading ? "animate-spin" : ""
-                        } focus:outline-none`}
-                        size={24}
+                        }`}
+                        size={20}
                     />
-                </ButtonFilledForIcon>
-                <TooltipWrapper id={tooltipId} isOpen={loading || hovering} />
+                </ButtonCircle>
+                <TooltipWrapper
+                    id={tooltipId}
+                    isOpen={loading || hovering}
+                    className="z-10"
+                />
             </>
         );
     };

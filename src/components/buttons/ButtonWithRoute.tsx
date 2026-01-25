@@ -1,8 +1,8 @@
-import { AddAlt } from "@carbon/icons-react";
+import { Add } from "@carbon/icons-react";
 import { useNavigate } from "react-router-dom";
 import { IRoute } from "../../constants/routes";
 import { IButtonBase } from "./ButtonBase";
-import { ButtonFilled } from "./ButtonFilled";
+import { ButtonCircle } from "./ButtonCircle";
 
 export interface IButtonWithRoute extends IButtonBase {
     route: IRoute;
@@ -12,13 +12,13 @@ export const ButtonWithRoute = ({ route, ...props }: IButtonWithRoute) => {
     const navigate = useNavigate();
 
     return (
-        <ButtonFilled
+        <ButtonCircle
             {...props}
             onClick={() => navigate(route.url)}
-            className="!p-1 !rounded-full"
+            className="p-1!"
             tooltip={{ tooltip: route.name }}
         >
-            <AddAlt size={32} />
-        </ButtonFilled>
+            <Add size={24} />
+        </ButtonCircle>
     );
 };

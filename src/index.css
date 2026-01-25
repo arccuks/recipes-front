@@ -59,6 +59,17 @@
     --spinner-color: var(--color-surface);
     --spinner-color-segment: var(--color-background);
     --spinner-color-border: var(--color-border);
+
+    --color-tooltip-bg: #1a1717;
+}
+
+/* React Tooltip styling */
+.react-tooltip {
+    background-color: var(--color-tooltip-bg) !important;
+}
+
+.react-tooltip .react-tooltip-arrow {
+    border-bottom-color: var(--color-tooltip-bg) !important;
 }
 
 #root {
