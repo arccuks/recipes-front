@@ -1,5 +1,4 @@
 .table-wrapper {
-    scrollbar-color: var(--color-scrollbar);
     border-radius: 12px;
     overflow-x: auto;
     overflow-y: auto;

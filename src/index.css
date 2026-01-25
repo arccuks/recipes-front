@@ -92,6 +92,10 @@ body {
 }
 
 /* Smooth scrollbar styling for dark theme */
+* {
+    scrollbar-color: var(--color-scrollbar);
+}
+
 ::-webkit-scrollbar {
     width: 8px;
 }

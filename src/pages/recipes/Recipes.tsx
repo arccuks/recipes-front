@@ -34,7 +34,7 @@ export const Recipes = () => {
 
     return (
         <Layout>
-            <div className="px-4 lg:px-8 flex flex-col gap-2 lg:gap-4 py-3 lg:py-4 overflow-auto [scrollbar-color:var(--color-scrollbar)]">
+            <div className="px-4 lg:px-8 flex flex-col gap-2 lg:gap-4 py-3 lg:py-4 overflow-auto">
                 <Card className="flex items-center lg:hidden">
                     <Title>Receptes</Title>
                     <ButtonCircle

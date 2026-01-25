@@ -76,8 +76,6 @@
     background-color: var(--color-input-bg);
     color: var(--color-text-primary);
 
-    scrollbar-color: var(--color-text-secondary) transparent;
-
     .select__option {
         color: var(--color-text-primary);
         background-color: var(--color-input-bg);
