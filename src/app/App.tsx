@@ -1,4 +1,5 @@
-import { Login, TagEdit } from "@carbon/icons-react";
+import { Login } from "@/pages/login/Login";
+import TagEdit from "@/pages/tags/TagEdit";
 import { TooltipWrapper } from "@components/tooltip/TooltipWrapper";
 import { Route, Routes } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
