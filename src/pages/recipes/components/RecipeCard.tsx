@@ -11,21 +11,21 @@ export interface IRecipeCard extends IRecipe {}
 const getTagStyle = (index: number): string => {
     const styles = [
         // Primary accent - bright blue
-        "bg-blue-500/20 text-blue-300 border border-blue-500/40",
+        "bg-blue-500/20 text-blue-300 border-blue-500/40",
         // Success variant - bright green
-        "bg-green-500/20 text-green-300 border border-green-500/40",
+        "bg-green-500/20 text-green-300 border-green-500/40",
         // Warning variant - bright amber
-        "bg-amber-500/20 text-amber-300 border border-amber-500/40",
+        "bg-amber-500/20 text-amber-300 border-amber-500/40",
         // Purple variant - bright purple
-        "bg-purple-500/20 text-purple-300 border border-purple-500/40",
+        "bg-purple-500/20 text-purple-300 border-purple-500/40",
         // Pink variant - bright pink
-        "bg-pink-500/20 text-pink-300 border border-pink-500/40",
+        "bg-pink-500/20 text-pink-300 border-pink-500/40",
         // Teal variant - bright teal
-        "bg-teal-500/20 text-teal-300 border border-teal-500/40",
+        "bg-teal-500/20 text-teal-300 border-teal-500/40",
         // Indigo variant - bright indigo
-        "bg-indigo-500/20 text-indigo-300 border border-indigo-500/40",
+        "bg-indigo-500/20 text-indigo-300 border-indigo-500/40",
         // Orange variant - bright orange
-        "bg-orange-500/20 text-orange-300 border border-orange-500/40",
+        "bg-orange-500/20 text-orange-300 border-orange-500/40",
     ];
 
     return styles[index % styles.length];
@@ -70,7 +70,7 @@ export const RecipeCard = ({
 
     return (
         <div
-            className="flex flex-col bg-(--color-surface) border border-(--color-border) rounded-xl w-70 overflow-hidden
+            className="flex flex-col bg-(--color-surface) border-2 border-(--color-border) rounded-xl w-70 overflow-hidden
             cursor-pointer hover:scale-102 hover:bg-(--color-card-bg-hover) "
             onClick={openEdit}
         >
@@ -92,7 +92,7 @@ export const RecipeCard = ({
                             <span
                                 key={rt.id}
                                 className={`
-                                    inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium
+                                    inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border-2
                                     ${getTagStyle(index)}
                                 `}
                             >
