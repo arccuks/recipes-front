@@ -46,7 +46,7 @@ export const Input = ({
     const cn =
         new Classname(`px-3 py-2 cursor-pointer border border-[var(--color-input-border)] bg-[var(--color-input-bg)]
             rounded-md outline-none text-[var(--color-text-primary)]
-        disabled:border-gray-300 disabled:bg-gray-300 disabled:text-gray-600 disabled:cursor-not-allowed        
+        disabled:border-gray-300 disabled:bg-(--input-color-background-disabled) disabled:text-(--color-text-disabled) disabled:cursor-not-allowed        
         hover:bg-[var(--color-input-bg-hover)]
         `).add(className);
 

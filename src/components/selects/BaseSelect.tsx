@@ -33,12 +33,25 @@ export const BaseSelect = <T,>({
     classNameWrapper = "",
 }: ISelect<T>) => {
     const wrapperClassName = new Classname(["select", classNameWrapper]);
+
+    const handleOnChange = (newValues: SingleValue<ISingleValueOption<T>>) => {
+        if (disabled) {
+            return;
+        }
+
+        if (!onChange) {
+            return;
+        }
+
+        onChange(newValues);
+    };
+
     return (
         <div className={wrapperClassName.classname}>
             <Label label={label} />
             <Select
                 options={options}
-                onChange={onChange}
+                onChange={handleOnChange}
                 value={value}
                 classNamePrefix="select"
                 className={className}

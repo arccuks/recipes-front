@@ -36,6 +36,18 @@ export const BaseMultiSelect = <T,>({
     onInputChange,
     input,
 }: ISelect<T>) => {
+    const handleOnChange = (newValues: MultiValue<IMultiValueOption<T>>) => {
+        if (disabled) {
+            return;
+        }
+
+        if (!onChange) {
+            return;
+        }
+
+        onChange(newValues);
+    };
+
     return (
         <div className="select">
             <Label label={label} />
@@ -48,7 +60,7 @@ export const BaseMultiSelect = <T,>({
                         }),
                     }}
                     options={options}
-                    onChange={onChange}
+                    onChange={handleOnChange}
                     isMulti
                     value={value}
                     classNamePrefix="select"
