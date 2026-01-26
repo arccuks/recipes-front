@@ -1,6 +1,3 @@
-import { lazy, Suspense, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { MultiValue } from "react-select";
 import { ButtonFilled } from "@components/buttons/ButtonFilled";
 import { FileUploader } from "@components/file-upload/FileUploader";
 import { DefaultForm } from "@components/form/DefaultForm";
@@ -9,6 +6,9 @@ import { Input } from "@components/input/Input";
 import { IMultiValueOption } from "@components/selects/BaseMultiSelect";
 import RecipeIngredientSelect from "@components/selects/RecipeIngredientSelect";
 import { TagSelect } from "@components/selects/TagSelect";
+import { lazy, Suspense, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { MultiValue } from "react-select";
 import { routes } from "../../constants/routes";
 import { IIngredient } from "../../interfaces/IIngredient";
 import { IRecipe } from "../../interfaces/IRecipe";
@@ -16,9 +16,7 @@ import { IRecipeForm } from "../../interfaces/IRecipeForm";
 import { IRecipeIngredient } from "../../interfaces/IRecipeIngredient";
 import { ITag } from "../../interfaces/ITag";
 
-const TextEditor = lazy(
-    () => import("@components/text-editor/TextEditor")
-);
+const TextEditor = lazy(() => import("@components/text-editor/TextEditor"));
 
 export const RecipesForm = ({
     item,
@@ -71,13 +69,13 @@ export const RecipesForm = ({
     };
 
     const onIngredientChange = (
-        newValues: MultiValue<IMultiValueOption<IIngredient>>
+        newValues: MultiValue<IMultiValueOption<IIngredient>>,
     ) => {
         const mappedValues = newValues
             .map((newValue) => {
                 const existingRecipeIngredient = item.recipeIngredients?.find(
                     (recipeIngredient) =>
-                        recipeIngredient.ingredientId === newValue.value
+                        recipeIngredient.ingredientId === newValue.value,
                 );
 
                 return {
@@ -98,7 +96,7 @@ export const RecipesForm = ({
 
     const onAmountChange = (
         event: React.ChangeEvent<HTMLInputElement>,
-        newRecipeIngredient: IRecipeIngredient
+        newRecipeIngredient: IRecipeIngredient,
     ) => {
         newRecipeIngredient.amount = Number(event.target.value || 0);
 
@@ -106,20 +104,20 @@ export const RecipesForm = ({
             item.recipeIngredients?.filter(
                 (_recipeIngredient) =>
                     _recipeIngredient.ingredientId !==
-                    newRecipeIngredient.ingredientId
+                    newRecipeIngredient.ingredientId,
             ) || [];
 
         setItem({
             ...item,
             recipeIngredients: [...otherIngredients, newRecipeIngredient].sort(
-                byIngredientId
+                byIngredientId,
             ),
         });
     };
 
     const onUomChange = (
         event: React.ChangeEvent<HTMLInputElement>,
-        newRecipeIngredient: IRecipeIngredient
+        newRecipeIngredient: IRecipeIngredient,
     ) => {
         newRecipeIngredient.uom = event.target.value;
 
@@ -127,13 +125,13 @@ export const RecipesForm = ({
             item.recipeIngredients?.filter(
                 (_recipeIngredient) =>
                     _recipeIngredient.ingredientId !==
-                    newRecipeIngredient.ingredientId
+                    newRecipeIngredient.ingredientId,
             ) || [];
 
         setItem({
             ...item,
             recipeIngredients: [...otherIngredients, newRecipeIngredient].sort(
-                byIngredientId
+                byIngredientId,
             ),
         });
     };
@@ -168,7 +166,7 @@ export const RecipesForm = ({
         return a.ingredientId - b.ingredientId;
     };
 
-    const headerRightContent = () => {
+    const extraActions = () => {
         if (!scalePortions) {
             return;
         }
@@ -182,6 +180,10 @@ export const RecipesForm = ({
                         setScale(Number(event.target.value));
                     }}
                     label="Porciju reizinātājs"
+                    // inputWrapperClass={`fixed z-10 bg-[var(--color-surface-alt)] max-lg:p-4 rounded-lg
+                    //     shadow-(--input-box-shadow)
+                    //     max-lg:left-4 max-lg:right-4 max-lg:top-16
+                    //     lg:left-8 lg:bottom-16 lg:p-2`}
                 />
             </>
         );
@@ -211,6 +213,10 @@ export const RecipesForm = ({
     };
 
     const portionButton = () => {
+        if (!item.id) {
+            return null;
+        }
+
         if (document.location.href.includes(routes.recipeScale.url(item.id!))) {
             return null;
         }
@@ -228,8 +234,6 @@ export const RecipesForm = ({
     return (
         <DefaultForm
             onClick={handleSaveClick}
-            header={`${item.name}`}
-            headerRightContent={headerRightContent()}
             hideSaveButton={scalePortions}
             footerMidButton={portionButton()}
         >
@@ -283,6 +287,7 @@ export const RecipesForm = ({
                 scale={scaleValue}
                 disabled={disabledInputs}
             />
+            {extraActions()}
         </DefaultForm>
     );
 };

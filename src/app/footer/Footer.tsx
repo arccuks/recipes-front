@@ -15,7 +15,7 @@ export const Footer = ({
     }, []);
 
     const cn = new Classname(
-        "text-center p-2 lg:p-4 text-sm lg:mt-auto text-xs lg:text-sm text-[var(--color-text-primary)]"
+        "text-center p-2 lg:p-3 text-sm lg:mt-auto text-xs lg:text-sm text-[var(--color-text-primary)]",
     ).add(className);
 
     return (
