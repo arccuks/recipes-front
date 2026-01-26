@@ -93,7 +93,6 @@ export const RecipeCard = ({
                                 key={rt.id}
                                 className={`
                                     inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium
-                                    transition-all duration-200 hover:scale-105
                                     ${getTagStyle(index)}
                                 `}
                             >
