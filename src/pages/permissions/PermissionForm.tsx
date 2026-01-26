@@ -1,13 +1,12 @@
-import { useNavigate } from "react-router-dom";
 import { DefaultForm } from "@components/form/DefaultForm";
 import { Input } from "@components/input/Input";
+import { useNavigate } from "react-router-dom";
 import { routes } from "../../constants/routes";
 import { IForm } from "../../interfaces/IForm";
 import { IPermission } from "../../interfaces/IPermission";
 
 export const PermissionForm = ({
     item,
-    header,
     setItem,
     action,
 }: IForm<IPermission>) => {
@@ -29,7 +28,7 @@ export const PermissionForm = ({
     };
 
     return (
-        <DefaultForm onClick={handleSaveClick} header={header}>
+        <DefaultForm onClick={handleSaveClick}>
             <Input
                 onChange={onNameChange}
                 value={item.name}

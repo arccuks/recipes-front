@@ -1,13 +1,12 @@
-import { useNavigate } from "react-router-dom";
 import { DefaultForm } from "@components/form/DefaultForm";
 import { Input } from "@components/input/Input";
+import { useNavigate } from "react-router-dom";
 import { routes } from "../../constants/routes";
 import { IForm } from "../../interfaces/IForm";
 import { IIngredient } from "../../interfaces/IIngredient";
 
 export const IngredientForm = ({
     item,
-    header,
     setItem,
     action,
 }: IForm<IIngredient>) => {
@@ -25,10 +24,7 @@ export const IngredientForm = ({
     };
 
     return (
-        <DefaultForm
-            onClick={handleSaveClick}
-            header={`${header} - ${item.name}`}
-        >
+        <DefaultForm onClick={handleSaveClick}>
             <Input
                 onChange={onNameChange}
                 value={item.name}

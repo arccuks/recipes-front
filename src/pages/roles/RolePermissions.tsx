@@ -1,12 +1,11 @@
 import { Close } from "@carbon/icons-react";
-import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
-import { toast } from "react-toastify";
 import { ButtonFilled } from "@components/buttons/ButtonFilled";
 import { DefaultForm } from "@components/form/DefaultForm";
 import { Label } from "@components/label/Label";
 import { PermissionSelect } from "@components/selects/PermissionSelect";
-import { routes } from "../../constants/routes";
+import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
+import { toast } from "react-toastify";
 import { IResponse, useApi } from "../../hooks/useApi";
 import { useRequestBuilder } from "../../hooks/useRequestBuilder";
 import { IBaseModel } from "../../interfaces/IBaseModel";
@@ -16,7 +15,7 @@ import { IRole } from "../../interfaces/IRole";
 export const RolePermissions = () => {
     const { id } = useParams();
     const [permission, setPermission] = useState<IPermission | undefined>(
-        undefined
+        undefined,
     );
 
     const { item, post: getRole } = useApi<IRole, IBaseModel>({
@@ -81,7 +80,7 @@ export const RolePermissions = () => {
     }, [getRole]);
 
     return (
-        <DefaultForm header={`${routes.rolePermissions.name} - ${item?.name}`}>
+        <DefaultForm>
             {!item?.permissions?.length && <span>Nav datu</span>}
             {!!item?.permissions?.length && (
                 <div>
@@ -114,7 +113,7 @@ export const RolePermissions = () => {
                     }}
                     filter={(value) =>
                         !item?.permissions?.find(
-                            (dataItem) => dataItem.name === value?.label
+                            (dataItem) => dataItem.name === value?.label,
                         )
                     }
                     value={permission}

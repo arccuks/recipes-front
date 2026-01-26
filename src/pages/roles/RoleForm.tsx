@@ -1,11 +1,11 @@
-import { useNavigate } from "react-router-dom";
 import { DefaultForm } from "@components/form/DefaultForm";
 import { Input } from "@components/input/Input";
+import { useNavigate } from "react-router-dom";
 import { routes } from "../../constants/routes";
 import { IForm } from "../../interfaces/IForm";
 import { IRole } from "../../interfaces/IRole";
 
-export const RoleForm = ({ item, header, setItem, action }: IForm<IRole>) => {
+export const RoleForm = ({ item, setItem, action }: IForm<IRole>) => {
     const navigate = useNavigate();
 
     const onRoleNameChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -24,7 +24,7 @@ export const RoleForm = ({ item, header, setItem, action }: IForm<IRole>) => {
     };
 
     return (
-        <DefaultForm onClick={handleSaveClick} header={header}>
+        <DefaultForm onClick={handleSaveClick}>
             <Input
                 onChange={onRoleNameChange}
                 value={item.name}

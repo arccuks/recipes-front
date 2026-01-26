@@ -1,11 +1,11 @@
-import { useNavigate } from "react-router-dom";
 import { DefaultForm } from "@components/form/DefaultForm";
 import { Input } from "@components/input/Input";
+import { useNavigate } from "react-router-dom";
 import { routes } from "../../constants/routes";
 import { IForm } from "../../interfaces/IForm";
 import { IUser } from "../../interfaces/IUser";
 
-export const UserForm = ({ item, header, setItem, action }: IForm<IUser>) => {
+export const UserForm = ({ item, setItem, action }: IForm<IUser>) => {
     const navigate = useNavigate();
 
     const onUsernameChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -36,7 +36,7 @@ export const UserForm = ({ item, header, setItem, action }: IForm<IUser>) => {
     };
 
     return (
-        <DefaultForm onClick={handleSaveClick} header={header}>
+        <DefaultForm onClick={handleSaveClick}>
             <Input
                 onChange={onUsernameChange}
                 value={item.username}

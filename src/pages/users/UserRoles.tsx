@@ -1,12 +1,11 @@
 import { Close } from "@carbon/icons-react";
-import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
-import { toast } from "react-toastify";
 import { ButtonFilled } from "@components/buttons/ButtonFilled";
 import { DefaultForm } from "@components/form/DefaultForm";
 import { Label } from "@components/label/Label";
 import { RoleSelect } from "@components/selects/RoleSelect";
-import { routes } from "../../constants/routes";
+import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
+import { toast } from "react-toastify";
 import { IResponse, useApi } from "../../hooks/useApi";
 import { useRequestBuilder } from "../../hooks/useRequestBuilder";
 import { IRole } from "../../interfaces/IRole";
@@ -82,9 +81,7 @@ export const UserRoles = () => {
     }, [getUser]);
 
     return (
-        <DefaultForm
-            header={`${routes.rolePermissions.name} - ${item?.name} ${item?.surname} (${item?.username})`}
-        >
+        <DefaultForm>
             {!item?.roles?.length && <span>Nav datu</span>}
             {!!item?.roles?.length && (
                 <div>
@@ -112,7 +109,7 @@ export const UserRoles = () => {
                     }}
                     filter={(value) =>
                         !item?.roles?.find(
-                            (dataItem) => dataItem.id === value?.value
+                            (dataItem) => dataItem.id === value?.value,
                         )
                     }
                     value={role}
