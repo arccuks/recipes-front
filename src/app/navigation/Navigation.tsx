@@ -23,49 +23,75 @@ export const Navigation = () => {
     }
 
     const toggleMenu = () => setIsMobileMenuOpen((prev) => !prev);
+    const closeMenu = () => setIsMobileMenuOpen(false);
 
     return (
-        <nav className="nav flex items-center justify-between m-0 px-4 lg:px-8 py-3 lg:py-4 bg-(--color-surface) text-(--color-text-primary)">
-            <div className="nav-container">
-                <div
-                    className="block lg:hidden cursor-pointer"
+        <>
+            {/* Mobile: thin top bar with hamburger */}
+            <div className="sidebar-topbar flex lg:hidden">
+                <button
+                    className="sidebar-hamburger"
                     onClick={toggleMenu}
+                    aria-label="Toggle menu"
                 >
-                    {isMobileMenuOpen ? (
-                        <Close size={24} />
-                    ) : (
-                        <Menu size={24} />
-                    )}
-                </div>
+                    {isMobileMenuOpen ? <Close size={24} /> : <Menu size={24} />}
+                </button>
+            </div>
 
-                <div className={`nav-links ${isMobileMenuOpen ? "open" : ""}`}>
+            {/* Mobile: overlay backdrop */}
+            {isMobileMenuOpen && (
+                <div
+                    className="sidebar-overlay lg:hidden"
+                    onClick={closeMenu}
+                />
+            )}
+
+            {/* Sidebar */}
+            <aside
+                className={`sidebar ${isMobileMenuOpen ? "sidebar--open" : ""}`}
+            >
+                <nav className="sidebar-nav">
                     <NavList>
-                        <NavItem route={routes.recipes} />
-                        <NavItem route={routes.ingredients} />
-                        <NavItem route={routes.tags} />
+                        <NavItem route={routes.recipes} onClick={closeMenu} />
+                        <NavItem
+                            route={routes.ingredients}
+                            onClick={closeMenu}
+                        />
+                        <NavItem route={routes.tags} onClick={closeMenu} />
 
                         {isAdmin && (
                             <>
-                                <NavItem route={routes.testing} />
-                                <NavItem route={routes.loginAttempts} />
-                                <NavItem route={routes.users} />
-                                <NavItem route={routes.role} />
-                                <NavItem route={routes.permissions} />
+                                <NavItem
+                                    route={routes.testing}
+                                    onClick={closeMenu}
+                                />
+                                <NavItem
+                                    route={routes.loginAttempts}
+                                    onClick={closeMenu}
+                                />
+                                <NavItem
+                                    route={routes.users}
+                                    onClick={closeMenu}
+                                />
+                                <NavItem
+                                    route={routes.role}
+                                    onClick={closeMenu}
+                                />
+                                <NavItem
+                                    route={routes.permissions}
+                                    onClick={closeMenu}
+                                />
                             </>
                         )}
                     </NavList>
-                </div>
+                </nav>
 
-                <div className="flex items-center ml-auto">
-                    <span className="mr-2">
-                        Sveiks,{" "}
-                        <span
-                            className="underline cursor-pointer hover:text-(--color-accent) transition-colors"
-                            onClick={() => setIsProfileModalOpen(true)}
-                        >
-                            {username}
-                        </span>
-                        !
+                <div className="sidebar-footer">
+                    <span
+                        className="sidebar-username"
+                        onClick={() => setIsProfileModalOpen(true)}
+                    >
+                        {username}
                     </span>
                     <ButtonCircle
                         onClick={logout}
@@ -73,13 +99,12 @@ export const Navigation = () => {
                         leftIcon={<Logout />}
                     />
                 </div>
-            </div>
+            </aside>
 
-            {/* User Profile Modal */}
             <UserProfileModal
                 isOpen={isProfileModalOpen}
                 onClose={() => setIsProfileModalOpen(false)}
             />
-        </nav>
+        </>
     );
 };

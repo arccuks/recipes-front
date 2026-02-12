@@ -1,51 +1,68 @@
-.nav-item {
-    a {
-        outline: none !important;
-        box-shadow: none !important;
-        border: none !important;
-    }
+.sidebar-item {
+    list-style: none;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
 
-    a:focus,
-    a:focus-visible,
-    a:active {
-        outline: none !important;
-        box-shadow: none !important;
-        border: none !important;
-    }
+.sidebar-item-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    width: 4rem;
+    padding: 0.5rem 0.25rem;
+    border-radius: 0.5rem;
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    outline: none !important;
+    box-shadow: none !important;
+    border: none !important;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
 
-    a.active {
-        background-color: var(--color-surface-alt);
-        color: var(--color-text-primary);
-        font-weight: 600;
-        position: relative;
-        outline: none !important;
-        box-shadow: none !important;
-    }
+.sidebar-item-link:hover {
+    color: var(--color-text-primary);
+    background-color: var(--color-surface-alt);
+}
 
-    a.active::before {
-        content: '';
-        position: absolute;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        height: 3px;
-        background-color: var(--color-accent);
-        z-index: 20;
-    }
+.sidebar-item-link:focus,
+.sidebar-item-link:focus-visible,
+.sidebar-item-link:active {
+    outline: none !important;
+    box-shadow: none !important;
+    border: none !important;
+}
 
-    @media (min-width: 1024px) {
-        a.active::before {
-            bottom: auto;
-            top: 0;
-            left: 0;
-            right: auto;
-            width: 3px;
-            height: 100%;
-        }
-    }
+.sidebar-item-link.active {
+    color: var(--color-accent);
+    background-color: rgba(59, 130, 246, 0.1);
+    font-weight: 600;
+}
 
-    a.active:hover {
-        background-color: var(--color-surface-alt);
-        color: var(--color-text-primary);
-    }
+.sidebar-item-link.active:hover {
+    background-color: rgba(59, 130, 246, 0.15);
+}
+
+.sidebar-item-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sidebar-item-icon svg {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+.sidebar-item-label {
+    font-size: 0.625rem;
+    font-weight: 500;
+    line-height: 1.2;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
 }

@@ -38,15 +38,19 @@ export const Login = () => {
             return;
         }
 
-        const response = await post({ username, password });
+        try {
+            const response = await post({ username, password });
 
-        if (!response?.data) {
+            if (!response?.data) {
+                enableGlobalOverlay(false);
+                return;
+            }
+
+            login(response.data);
+            navigate(routes.recipes.url);
+        } catch {
             enableGlobalOverlay(false);
-            return;
         }
-
-        login(response.data);
-        navigate(routes.recipes.url);
     };
 
     const handleOAuthLogin = () => {
@@ -81,7 +85,7 @@ export const Login = () => {
                         <ButtonFilled
                             onClick={handleLogin}
                             disabled={!username || !password}
-                            className="bg-gray-600 hover:bg-gray-700"
+                            className=""
                         >
                             Ienākt
                         </ButtonFilled>

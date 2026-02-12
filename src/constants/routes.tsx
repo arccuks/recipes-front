@@ -1,8 +1,11 @@
 import {
+    ChemistryReference,
     EventsAlt,
     Eyedropper,
     IbmCloudAppId,
     IbmCloudSecurityComplianceCenterWorkloadProtection,
+    Restaurant,
+    Tag,
     UserRole,
 } from "@carbon/icons-react";
 import { ReactNode } from "react";
@@ -29,6 +32,7 @@ export const routes = {
     recipes: {
         url: "/recipe",
         name: "Receptes",
+        icon: <Restaurant />,
     },
     recipeAdd: {
         url: `/recipe/add`,
@@ -46,6 +50,7 @@ export const routes = {
     ingredients: {
         url: "/ingredient",
         name: "Sastāvdaļas",
+        icon: <ChemistryReference />,
     },
     ingredientAdd: {
         url: `/ingredient/add`,
@@ -69,6 +74,7 @@ export const routes = {
     tags: {
         url: "/tag",
         name: "Tagi",
+        icon: <Tag />,
     },
     tagAdd: {
         url: `/tag/add`,
