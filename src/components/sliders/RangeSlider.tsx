@@ -59,7 +59,7 @@ export const RangeSlider = ({
             setIsDraggingThumb(true);
 
             const isTouchEvent = (
-                e: TouchEvent | MouseEvent
+                e: TouchEvent | MouseEvent,
             ): e is TouchEvent => "touches" in e;
 
             const handleMove = (moveEvent: MouseEvent | TouchEvent) => {
@@ -97,11 +97,11 @@ export const RangeSlider = ({
                 <div
                     ref={sliderRef}
                     onClick={handleClick}
-                    className="bg-[var(--color-input-placeholder)] h-1 relative rounded cursor-pointer"
+                    className="bg-(--color-input-placeholder) h-1 relative rounded cursor-pointer"
                 >
                     {/* Active range line */}
                     <div
-                        className="absolute h-1 bg-[var(--color-button-bg)] rounded hover:bg-[var(--color-button-hover)]"
+                        className="absolute h-1 bg-(--color-button-bg) rounded hover:bg-(--color-button-hover)"
                         style={{
                             left: `${percent(minVal)}%`,
                             width: `${percent(maxVal) - percent(minVal)}%`,

@@ -1,11 +1,14 @@
 import {
+    type ColumnFiltersState,
     ColumnDef,
     flexRender,
     getCoreRowModel,
+    getFilteredRowModel,
     getPaginationRowModel,
     getSortedRowModel,
     useReactTable,
 } from "@tanstack/react-table";
+import { useState } from "react";
 import { ButtonOutlined } from "../buttons/ButtonOutlined";
 import { Input } from "../input/Input";
 import { BaseSelect } from "../selects/BaseSelect";
@@ -20,20 +23,27 @@ export interface ITable<T> {
 }
 
 export const Table = <T,>({ data, columns, onRowClick }: ITable<T>) => {
+    const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
+
     // eslint-disable-next-line react-hooks/incompatible-library
     const table = useReactTable({
         columns,
         data,
         getCoreRowModel: getCoreRowModel(),
+        getFilteredRowModel: getFilteredRowModel(),
         getPaginationRowModel: getPaginationRowModel(),
         getSortedRowModel: getSortedRowModel(),
+        onColumnFiltersChange: setColumnFilters,
+        state: {
+            columnFilters,
+        },
         defaultColumn: {
             size: 400,
         },
         initialState: {
             pagination: {
-                pageIndex: 0, // Default to the first page
-                pageSize: 10, // Default page size
+                pageIndex: 0,
+                pageSize: 10,
             },
         },
     });
@@ -63,6 +73,22 @@ export const Table = <T,>({ data, columns, onRowClick }: ITable<T>) => {
                                                       .header,
                                                   header.getContext(),
                                               )}
+                                        {header.column.getCanFilter() && (
+                                            <input
+                                                className="table-filter-input"
+                                                type="text"
+                                                value={
+                                                    (header.column.getFilterValue() as string) ??
+                                                    ""
+                                                }
+                                                onChange={(e) =>
+                                                    header.column.setFilterValue(
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                placeholder="Filtrs..."
+                                            />
+                                        )}
                                     </th>
                                 ))}
                             </tr>

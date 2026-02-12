@@ -24,7 +24,6 @@
 
         tr {
             min-height: 3rem;
-            height: 3rem;
 
             th {
                 text-align: left;
@@ -37,6 +36,7 @@
                 letter-spacing: 0.05em;
                 border-bottom: 2px solid var(--color-border);
                 position: relative;
+                vertical-align: top;
 
                 &:first-child {
                     border-top-left-radius: 12px;
@@ -118,4 +118,32 @@
             }
         }
     }
+}
+
+.table-filter-input {
+    display: block;
+    width: 100%;
+    margin-top: 0.375rem;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: normal;
+    color: var(--color-text-primary);
+    background-color: var(--color-input-bg);
+    border: 1px solid var(--color-input-border);
+    border-radius: 0.25rem;
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.table-filter-input:focus {
+    border-color: var(--color-input-focus);
+    box-shadow: var(--input-shadow-focus);
+}
+
+.table-filter-input::placeholder {
+    color: var(--color-input-placeholder);
+    font-size: 0.75rem;
 }

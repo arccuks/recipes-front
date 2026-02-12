@@ -28,14 +28,15 @@ const Ingredients = () => {
             columnHelper.accessor("name", {
                 header: "Nosaukums",
             }),
-            columnHelper.display({
+            columnHelper.accessor((row) => row.recipes?.length ?? 0, {
+                id: "recipes",
                 header: "Receptes",
-                cell: ({ row }) => row.original.recipes?.length,
             }),
             columnHelper.display({
                 header: "Darbības",
                 size: 160,
                 maxSize: 160,
+                enableColumnFilter: false,
                 cell: ({ row }) => (
                     <CrudActions
                         item={row.original}
