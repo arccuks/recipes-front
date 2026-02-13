@@ -44,18 +44,6 @@ jobs:
             - name: Copy .htaccess to dist
               run: cp config/.htaccess dist/.htaccess
 
-            - name: Clean assets folder on server via FTP
-              if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-              uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-              with:
-                  server: ${{ secrets.FTP_SERVER }}
-                  username: ${{ secrets.FTP_USERNAME }}
-                  password: ${{ secrets.FTP_PASSWORD }}
-                  port: ${{ secrets.FTP_PORT || 21 }}
-                  local-dir: ./dist/assets/
-                  server-dir: ${{ secrets.FTP_SERVER_DIR }}assets/
-                  dangerous-clean-slate: true
-
             - name: Deploy to server via FTP
               if: github.ref == 'refs/heads/main' && github.event_name == 'push'
               uses: SamKirkland/FTP-Deploy-Action@v4.3.5
@@ -66,3 +54,4 @@ jobs:
                   port: ${{ secrets.FTP_PORT || 21 }}
                   local-dir: ./dist/
                   server-dir: ${{ secrets.FTP_SERVER_DIR }}
+                  dangerous-clean-slate: true
