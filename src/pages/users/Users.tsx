@@ -27,6 +27,7 @@ const Users = () => {
         columnHelper,
         remove,
         setData,
+        loading,
     } = useApi<IUser, IUser>({
         endpoint,
     });
@@ -151,6 +152,7 @@ const Users = () => {
             data={data}
             columns={columns}
             onRowClick={handleRowClick}
+            loading={loading}
         />
     );
 };

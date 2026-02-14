@@ -112,6 +112,7 @@ const LoginAttempts = () => {
             data={data}
             columns={columns}
             headerAction={headerAction()}
+            loading={loading}
         />
     );
 };

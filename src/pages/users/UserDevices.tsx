@@ -24,6 +24,7 @@ export const UserDevices = () => {
         post: getUserDeviceInfo,
         remove,
         columnHelper,
+        loading,
     } = useApi<IUserDeviceInfo, IUserDeviceInfo>({
         endpoint,
     });
@@ -69,6 +70,7 @@ export const UserDevices = () => {
                 url: routes.userDevices.url(id!),
             }}
             headerAction={<ButtonGoBack />}
+            loading={loading}
         />
     );
 };

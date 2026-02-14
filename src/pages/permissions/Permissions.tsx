@@ -18,6 +18,7 @@ const Permissions = () => {
         data,
         columnHelper,
         remove,
+        loading,
     } = useApi<IPermission, IPermission>({
         endpoint,
     });
@@ -56,6 +57,7 @@ const Permissions = () => {
             data={data}
             columns={columns}
             onRowClick={handleRowClick}
+            loading={loading}
         />
     );
 };

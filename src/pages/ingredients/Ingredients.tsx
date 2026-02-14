@@ -1,7 +1,7 @@
-import { useEffect, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
 import { TableForm } from "@components/form/TableForm";
 import { CrudActions } from "@components/table/components/CrudActions";
+import { useEffect, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import { routes } from "../../constants/routes";
 import { useApi } from "../../hooks/useApi";
 import { IBaseModel } from "../../interfaces/IBaseModel";
@@ -19,6 +19,7 @@ const Ingredients = () => {
         data,
         columnHelper,
         remove,
+        loading,
     } = useApi<IIngredient, IIngredient>({
         endpoint,
     });
@@ -63,6 +64,7 @@ const Ingredients = () => {
             onRowClick={handleRowClick}
             data={data}
             columns={columns}
+            loading={loading}
         />
     );
 };

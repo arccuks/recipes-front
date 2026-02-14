@@ -3,6 +3,7 @@ import { Layout } from "@app/layouts/Layout";
 import { IRoute } from "../../constants/routes";
 import { ButtonWithRoute } from "../buttons/ButtonWithRoute";
 import { Title } from "../header/Title";
+import { Spinner } from "../spinner";
 import { ITable, Table } from "../table/Table";
 import { Card } from "./Card";
 
@@ -11,6 +12,7 @@ export interface ITableForm<T>
     titleRoute: IRoute;
     addRoute?: IRoute;
     headerAction?: ReactNode;
+    loading?: boolean;
 }
 
 export const TableForm = <T,>({
@@ -21,6 +23,7 @@ export const TableForm = <T,>({
     children,
     onRowClick,
     headerAction,
+    loading,
 }: ITableForm<T>) => {
     return (
         <Layout>
@@ -31,8 +34,13 @@ export const TableForm = <T,>({
                     {headerAction && headerAction}
                 </Card>
                 {children}
-                {!data?.length && <span>Nav datu</span>}
-                {!!data?.length && (
+                {loading && (
+                    <div className="flex grow items-center justify-center">
+                        <Spinner text="Notiek datu ielāde..." />
+                    </div>
+                )}
+                {!loading && !data?.length && <span>Nav datu</span>}
+                {!loading && !!data?.length && (
                     <Card className="gap-2 lg:gap-4 flex flex-col grow overflow-hidden min-h-0">
                         <Table<T>
                             data={data}

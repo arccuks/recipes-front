@@ -19,6 +19,7 @@ const Tags = () => {
         data,
         columnHelper,
         remove,
+        loading,
     } = useApi<ITag, ITag>({
         endpoint,
     });
@@ -61,6 +62,7 @@ const Tags = () => {
             data={data}
             columns={columns}
             onRowClick={handleRowClick}
+            loading={loading}
         />
     );
 };

@@ -21,6 +21,7 @@ const Roles = () => {
         data,
         columnHelper,
         remove,
+        loading,
     } = useApi<IRole, IRole>({
         endpoint,
     });
@@ -78,6 +79,7 @@ const Roles = () => {
             data={data}
             columns={columns}
             onRowClick={handleRowClick}
+            loading={loading}
         />
     );
 };
