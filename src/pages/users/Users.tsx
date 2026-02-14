@@ -1,5 +1,5 @@
-import { DevicesApps, TreeView } from "@carbon/icons-react";
-import { useCallback, useEffect, useMemo } from "react";
+import { DevicesApps, Password, TreeView } from "@carbon/icons-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { Badge } from "@components/badge/Badge";
@@ -12,6 +12,7 @@ import { IResponse, useApi } from "../../hooks/useApi";
 import { useRequestBuilder } from "../../hooks/useRequestBuilder";
 import { IBaseModel } from "../../interfaces/IBaseModel";
 import { IUser } from "../../interfaces/IUser";
+import { UserPasswordChangeModal } from "./UserPasswordChangeModal";
 
 const Users = () => {
     const endpoint = "user";
@@ -59,6 +60,10 @@ const Users = () => {
             toast.success(response.message);
         },
         [post, isErrorResponse, setData],
+    );
+
+    const [passwordModalUser, setPasswordModalUser] = useState<IUser | null>(
+        null,
     );
 
     const columns = useMemo(() => {
@@ -131,6 +136,16 @@ const Users = () => {
                                 }}
                             />
                         </ButtonCrudAction>
+                        <ButtonCrudAction
+                            tooltip={{ tooltip: "Mainīt paroli" }}
+                        >
+                            <Password
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    setPasswordModalUser(row.original);
+                                }}
+                            />
+                        </ButtonCrudAction>
                     </CrudActions>
                 ),
             }),
@@ -146,14 +161,20 @@ const Users = () => {
     }, [get]);
 
     return (
-        <TableForm
-            addRoute={routes.userAdd}
-            titleRoute={routes.users}
-            data={data}
-            columns={columns}
-            onRowClick={handleRowClick}
-            loading={loading}
-        />
+        <>
+            <TableForm
+                addRoute={routes.userAdd}
+                titleRoute={routes.users}
+                data={data}
+                columns={columns}
+                onRowClick={handleRowClick}
+                loading={loading}
+            />
+            <UserPasswordChangeModal
+                user={passwordModalUser}
+                onClose={() => setPasswordModalUser(null)}
+            />
+        </>
     );
 };
 
