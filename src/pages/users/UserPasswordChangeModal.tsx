@@ -1,10 +1,10 @@
 import { Renew, View, ViewOff } from "@carbon/icons-react";
-import { useCallback, useState } from "react";
-import { toast } from "react-toastify";
 import { ButtonCrudAction } from "@components/buttons/ButtonCrudAction";
 import { ButtonFilled } from "@components/buttons/ButtonFilled";
 import { Input } from "@components/input/Input";
 import { Modal } from "@components/modal/Modal";
+import { useCallback, useState } from "react";
+import { toast } from "react-toastify";
 import { IResponse } from "../../hooks/useApi";
 import { usePasswordGenerator } from "../../hooks/usePasswordGenerator";
 import { useRequestBuilder } from "../../hooks/useRequestBuilder";
@@ -25,11 +25,11 @@ export const UserPasswordChangeModal = ({
     const [newPassword, setNewPassword] = useState("");
     const [showPassword, setShowPassword] = useState(false);
 
-    const handleClose = () => {
+    const handleClose = useCallback(() => {
         setNewPassword("");
         setShowPassword(false);
         onClose();
-    };
+    }, [onClose]);
 
     const handleGeneratePassword = () => {
         setNewPassword(generatePassword());
@@ -56,14 +56,10 @@ export const UserPasswordChangeModal = ({
 
         toast.success(response.message);
         handleClose();
-    }, [user, newPassword, put, isErrorResponse]);
+    }, [user, put, newPassword, isErrorResponse, handleClose]);
 
     return (
-        <Modal
-            isOpen={!!user}
-            onClose={handleClose}
-            title="Mainīt paroli"
-        >
+        <Modal isOpen={!!user} onClose={handleClose} title="Mainīt paroli">
             <div className="p-6 space-y-4">
                 <p className="text-(--color-text-secondary)">
                     {user?.name} {user?.surname}
@@ -96,13 +92,8 @@ export const UserPasswordChangeModal = ({
                             />
                         )}
                     </ButtonCrudAction>
-                    <ButtonCrudAction
-                        tooltip={{ tooltip: "Ģenerēt paroli" }}
-                    >
-                        <Renew
-                            size={20}
-                            onClick={handleGeneratePassword}
-                        />
+                    <ButtonCrudAction tooltip={{ tooltip: "Ģenerēt paroli" }}>
+                        <Renew size={20} onClick={handleGeneratePassword} />
                     </ButtonCrudAction>
                 </div>
                 <ButtonFilled
