@@ -87,9 +87,7 @@ export const useApi = <T extends IBaseModel, Q extends IBaseModel>({
             } catch {
                 return handleError();
             } finally {
-                setTimeout(() => {
-                    setLoading(false);
-                }, 1000);
+                setLoading(false);
             }
         },
         [
