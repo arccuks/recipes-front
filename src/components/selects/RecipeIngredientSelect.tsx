@@ -5,8 +5,8 @@ import { useApi } from "../../hooks/useApi";
 import { useRequestBuilder } from "../../hooks/useRequestBuilder";
 import { IIngredient } from "../../interfaces/IIngredient";
 import { IRecipeIngredient } from "../../interfaces/IRecipeIngredient";
+import { Close } from "@carbon/icons-react";
 import { ButtonFilled } from "../buttons/ButtonFilled";
-import { Input } from "../input/Input";
 import { BaseMultiSelect, IMultiValueOption } from "./BaseMultiSelect";
 import "./RecipeIngredientSelect.css";
 
@@ -54,6 +54,11 @@ const RecipeIngredientSelect = ({
     };
 
     const values = recipeIngredients.map((ri) => ri.ingredient!);
+
+    const onRemoveIngredient = (ingredientId: string | number) => {
+        const remaining = values.filter((v) => v.id !== ingredientId);
+        onIngredientChange(toOption(remaining));
+    };
 
     const onAddButtonClick = async () => {
         if (!input) {
@@ -117,39 +122,75 @@ const RecipeIngredientSelect = ({
                 {!recipeIngredients?.length && (
                     <div className="info">Nav izvēlētas sastāvdaļas</div>
                 )}
-                {recipeIngredients.map((recipeIngredient) => {
-                    return (
-                        <div
-                            key={recipeIngredient.ingredientId}
-                            className="item"
-                        >
-                            <header>{recipeIngredient.ingredient?.name}</header>
-                            <div className="inputs">
-                                <Input
-                                    type="number"
-                                    onChange={(
-                                        event: ChangeEvent<HTMLInputElement>,
-                                    ) => {
-                                        onAmountChange(event, recipeIngredient);
-                                    }}
-                                    label="Daudzums"
-                                    value={recipeIngredient.amount * scale}
-                                    disabled={disabled}
-                                />
-                                <Input
-                                    onChange={(
-                                        event: ChangeEvent<HTMLInputElement>,
-                                    ) => {
-                                        onUomChange(event, recipeIngredient);
-                                    }}
-                                    label="Mērvienība"
-                                    value={recipeIngredient.uom}
-                                    disabled={disabled}
-                                />
-                            </div>
-                        </div>
-                    );
-                })}
+                {recipeIngredients.length > 0 && (
+                    <table className="recipe-ingredient-table">
+                        <thead>
+                            <tr>
+                                <th>Sastāvdaļa</th>
+                                <th>Daudzums</th>
+                                <th>Mērvienība</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {recipeIngredients.map((recipeIngredient) => (
+                                <tr key={recipeIngredient.ingredientId}>
+                                    <td className="ingredient-name">
+                                        {recipeIngredient.ingredient?.name}
+                                    </td>
+                                    <td>
+                                        <input
+                                            type="number"
+                                            className="table-input"
+                                            onChange={(
+                                                event: ChangeEvent<HTMLInputElement>,
+                                            ) => {
+                                                onAmountChange(
+                                                    event,
+                                                    recipeIngredient,
+                                                );
+                                            }}
+                                            value={
+                                                recipeIngredient.amount * scale
+                                            }
+                                            disabled={disabled}
+                                        />
+                                    </td>
+                                    <td>
+                                        <input
+                                            className="table-input"
+                                            onChange={(
+                                                event: ChangeEvent<HTMLInputElement>,
+                                            ) => {
+                                                onUomChange(
+                                                    event,
+                                                    recipeIngredient,
+                                                );
+                                            }}
+                                            value={recipeIngredient.uom}
+                                            disabled={disabled}
+                                        />
+                                    </td>
+                                    {!disabled && (
+                                        <td>
+                                            <button
+                                                type="button"
+                                                className="remove-btn"
+                                                onClick={() =>
+                                                    onRemoveIngredient(
+                                                        recipeIngredient.ingredientId,
+                                                    )
+                                                }
+                                            >
+                                                <Close size={16} />
+                                            </button>
+                                        </td>
+                                    )}
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                )}
             </div>
         </BaseMultiSelect>
     );
