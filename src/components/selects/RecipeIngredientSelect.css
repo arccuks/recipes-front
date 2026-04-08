@@ -37,7 +37,8 @@
     }
 
     tbody tr:not(:last-child) td {
-        border-bottom: 1px solid color-mix(in srgb, var(--input-border-color) 50%, transparent);
+        border-bottom: 1px solid
+            color-mix(in srgb, var(--input-border-color) 50%, transparent);
     }
 
     .ingredient-name {
@@ -57,7 +58,9 @@
         color: var(--color-text-primary);
         outline: none;
         box-sizing: border-box;
-        transition: border-color 0.2s ease-in-out, box-shadow 0.2s;
+        transition:
+            border-color 0.2s ease-in-out,
+            box-shadow 0.2s;
     }
 
     .table-input:focus {
@@ -86,20 +89,13 @@
         color: var(--color-text-secondary, #999);
         cursor: pointer;
         border-radius: 0.25rem;
-        transition: color 0.15s, background-color 0.15s;
+        transition:
+            color 0.15s,
+            background-color 0.15s;
     }
 
     .remove-btn:hover {
         color: var(--color-danger, #e53e3e);
         background-color: rgba(229, 62, 62, 0.1);
-    }
-}
-
-@media (max-width: 480px) {
-    .recipe-ingredient-table {
-        th:first-child,
-        td.ingredient-name {
-            display: none;
-        }
     }
 }
