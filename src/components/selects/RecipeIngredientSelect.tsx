@@ -1,11 +1,29 @@
-import { ChangeEvent, ReactNode, useEffect, useState } from "react";
+import {
+    ChangeEvent,
+    Fragment,
+    ReactNode,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+} from "react";
 import { MultiValue } from "react-select";
 import { toast } from "react-toastify";
 import { useApi } from "../../hooks/useApi";
+import { useIngredientPrices } from "../../hooks/useIngredientPrices";
 import { useRequestBuilder } from "../../hooks/useRequestBuilder";
 import { IIngredient } from "../../interfaces/IIngredient";
+import {
+    IPriceComparison,
+    IPriceProduct,
+} from "../../interfaces/IPriceComparison";
 import { IRecipeIngredient } from "../../interfaces/IRecipeIngredient";
-import { Close } from "@carbon/icons-react";
+import {
+    ChevronDown,
+    ChevronRight,
+    Close,
+    Renew,
+} from "@carbon/icons-react";
 import { ButtonFilled } from "../buttons/ButtonFilled";
 import { BaseMultiSelect, IMultiValueOption } from "./BaseMultiSelect";
 import "./RecipeIngredientSelect.css";
@@ -27,6 +45,19 @@ export interface IRecipeIngredientSelect {
     disabled?: boolean;
 }
 
+const isToday = (dateStr: string) => {
+    const d = new Date(dateStr);
+    const now = new Date();
+    return (
+        d.getFullYear() === now.getFullYear() &&
+        d.getMonth() === now.getMonth() &&
+        d.getDate() === now.getDate()
+    );
+};
+
+const formatPrice = (price: number, currency = "EUR") =>
+    `${price.toFixed(2)} ${currency === "EUR" ? "€" : currency}`;
+
 const RecipeIngredientSelect = ({
     onAmountChange,
     onUomChange,
@@ -36,14 +67,30 @@ const RecipeIngredientSelect = ({
     disabled,
 }: IRecipeIngredientSelect) => {
     const [input, setInput] = useState<undefined | string>("");
+    const [expandedIds, setExpandedIds] = useState<Set<number>>(new Set());
+    const [ownedIds, setOwnedIds] = useState<Set<number>>(new Set());
     const { post, isErrorResponse } = useRequestBuilder();
     const { post: get, data } = useApi<IIngredient, IIngredient>({
         endpoint: "ingredient",
     });
+    const { priceData, loadingIds, fetchPrice } = useIngredientPrices();
+    const requestedRef = useRef<Set<number>>(new Set());
 
     useEffect(() => {
         get();
     }, [get]);
+
+    useEffect(() => {
+        recipeIngredients.forEach((ri) => {
+            if (
+                ri.ingredientId &&
+                !requestedRef.current.has(ri.ingredientId)
+            ) {
+                requestedRef.current.add(ri.ingredientId);
+                fetchPrice(ri.ingredientId);
+            }
+        });
+    }, [recipeIngredients, fetchPrice]);
 
     const toOption = (ingredients: IIngredient[]) => {
         return ingredients.map((ingredient) => ({
@@ -106,6 +153,82 @@ const RecipeIngredientSelect = ({
         setInput(newInput);
     };
 
+    const toggleExpand = (ingredientId: number) => {
+        setExpandedIds((prev) => {
+            const next = new Set(prev);
+            if (next.has(ingredientId)) {
+                next.delete(ingredientId);
+            } else {
+                next.add(ingredientId);
+            }
+            return next;
+        });
+    };
+
+    const toggleOwned = (ingredientId: number) => {
+        setOwnedIds((prev) => {
+            const next = new Set(prev);
+            if (next.has(ingredientId)) {
+                next.delete(ingredientId);
+            } else {
+                next.add(ingredientId);
+            }
+            return next;
+        });
+    };
+
+    const onSync = (ingredientId: number) => {
+        const existing = priceData[ingredientId];
+        if (existing && isToday(existing.fetchedAt)) return;
+        fetchPrice(ingredientId);
+    };
+
+    const shopSummary = useMemo(() => {
+        const wins: Record<string, number> = {};
+        const totals: Record<string, number> = {};
+        const missing: Record<string, number> = {};
+        let counted = 0;
+        const needed = recipeIngredients.filter(
+            (ri) => !ownedIds.has(ri.ingredientId),
+        );
+        const allShops = new Set<string>();
+        needed.forEach((ri) => {
+            const comparison = priceData[ri.ingredientId];
+            if (!comparison) return;
+            Object.keys(comparison.byShop).forEach((s) => allShops.add(s));
+        });
+
+        needed.forEach((ri) => {
+            const comparison = priceData[ri.ingredientId];
+            if (!comparison) return;
+            if (comparison.bestDeal) {
+                wins[comparison.bestDeal.shop] =
+                    (wins[comparison.bestDeal.shop] || 0) + 1;
+                counted += 1;
+            }
+            allShops.forEach((shop) => {
+                const shopData = comparison.byShop[shop];
+                if (shopData?.cheapest) {
+                    totals[shop] =
+                        (totals[shop] || 0) + shopData.cheapest.price;
+                } else {
+                    missing[shop] = (missing[shop] || 0) + 1;
+                }
+            });
+        });
+
+        return {
+            wins,
+            counted,
+            totals,
+            missing,
+            needed: needed.length,
+            shops: Array.from(allShops),
+        };
+    }, [recipeIngredients, priceData, ownedIds]);
+
+    const hasAnyPriceData = Object.keys(priceData).length > 0;
+
     return (
         <BaseMultiSelect<IIngredient>
             label="Receptes sastāvdaļas"
@@ -123,76 +246,492 @@ const RecipeIngredientSelect = ({
                     <div className="info">Nav izvēlētas sastāvdaļas</div>
                 )}
                 {recipeIngredients.length > 0 && (
-                    <table className="recipe-ingredient-table">
-                        <thead>
-                            <tr>
-                                <th>Sastāvdaļa</th>
-                                <th>Daudzums</th>
-                                <th>Mērvienība</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {recipeIngredients.map((recipeIngredient) => (
-                                <tr key={recipeIngredient.ingredientId}>
-                                    <td className="ingredient-name">
-                                        {recipeIngredient.ingredient?.name}
-                                    </td>
-                                    <td>
-                                        <input
-                                            type="number"
-                                            className="table-input"
-                                            onChange={(
-                                                event: ChangeEvent<HTMLInputElement>,
-                                            ) => {
-                                                onAmountChange(
-                                                    event,
-                                                    recipeIngredient,
+                    <>
+                        {hasAnyPriceData && shopSummary.needed > 0 && (
+                            <div className="price-summary-strip">
+                                <div className="price-summary-row">
+                                    <span className="price-summary-label">
+                                        Lētākie piedāvājumi
+                                        {ownedIds.size > 0 &&
+                                            ` (${shopSummary.needed} no ${recipeIngredients.length})`}
+                                        :
+                                    </span>
+                                    {shopSummary.counted > 0 &&
+                                        Object.entries(shopSummary.wins)
+                                            .sort((a, b) => b[1] - a[1])
+                                            .map(([shop, count]) => (
+                                                <span
+                                                    key={shop}
+                                                    className="price-summary-chip"
+                                                >
+                                                    <strong>{shop}</strong>{" "}
+                                                    lētāks {count}/
+                                                    {shopSummary.counted}
+                                                </span>
+                                            ))}
+                                </div>
+                                {shopSummary.shops.length > 0 && (
+                                    <div className="price-summary-row">
+                                        <span className="price-summary-label">
+                                            Kopējā cena pa veikaliem:
+                                        </span>
+                                        {shopSummary.shops
+                                            .slice()
+                                            .sort(
+                                                (a, b) =>
+                                                    (shopSummary.totals[a] ||
+                                                        Infinity) -
+                                                    (shopSummary.totals[b] ||
+                                                        Infinity),
+                                            )
+                                            .map((shop, idx) => {
+                                                const total =
+                                                    shopSummary.totals[shop];
+                                                const missingCount =
+                                                    shopSummary.missing[
+                                                        shop
+                                                    ] || 0;
+                                                const isCheapest = idx === 0;
+                                                return (
+                                                    <span
+                                                        key={shop}
+                                                        className={`price-summary-chip total${isCheapest ? " cheapest" : ""}`}
+                                                    >
+                                                        <strong>{shop}</strong>{" "}
+                                                        {total !== undefined
+                                                            ? `${total.toFixed(2)} €`
+                                                            : "—"}
+                                                        {missingCount > 0 && (
+                                                            <span className="missing-note">
+                                                                {" "}
+                                                                (trūkst{" "}
+                                                                {missingCount})
+                                                            </span>
+                                                        )}
+                                                    </span>
                                                 );
-                                            }}
-                                            value={
-                                                recipeIngredient.amount * scale
+                                            })}
+                                    </div>
+                                )}
+                            </div>
+                        )}
+                        <table className="recipe-ingredient-table">
+                            <thead>
+                                <tr>
+                                    <th className="own-col" title="Jau ir">
+                                        ✓
+                                    </th>
+                                    <th className="expand-col"></th>
+                                    <th>Sastāvdaļa</th>
+                                    <th>Daudzums</th>
+                                    <th>Mērvienība</th>
+                                    <th>Labākais piedāvājums</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {recipeIngredients.map((recipeIngredient) => {
+                                    const comparison =
+                                        priceData[
+                                            recipeIngredient.ingredientId
+                                        ];
+                                    const isExpanded = expandedIds.has(
+                                        recipeIngredient.ingredientId,
+                                    );
+                                    const isLoading = loadingIds.has(
+                                        recipeIngredient.ingredientId,
+                                    );
+                                    const canSync =
+                                        !comparison ||
+                                        !isToday(comparison.fetchedAt);
+                                    const isOwned = ownedIds.has(
+                                        recipeIngredient.ingredientId,
+                                    );
+                                    const colSpan = 7;
+
+                                    return (
+                                        <Fragment
+                                            key={
+                                                recipeIngredient.ingredientId
                                             }
-                                            disabled={disabled}
-                                        />
-                                    </td>
-                                    <td>
-                                        <input
-                                            className="table-input"
-                                            onChange={(
-                                                event: ChangeEvent<HTMLInputElement>,
-                                            ) => {
-                                                onUomChange(
-                                                    event,
-                                                    recipeIngredient,
-                                                );
-                                            }}
-                                            value={recipeIngredient.uom}
-                                            disabled={disabled}
-                                        />
-                                    </td>
-                                    {!disabled && (
-                                        <td>
-                                            <button
-                                                type="button"
-                                                className="remove-btn"
-                                                onClick={() =>
-                                                    onRemoveIngredient(
-                                                        recipeIngredient.ingredientId,
-                                                    )
+                                        >
+                                            <tr
+                                                className={
+                                                    isOwned ? "owned-row" : ""
                                                 }
                                             >
-                                                <Close size={16} />
-                                            </button>
-                                        </td>
-                                    )}
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                                                <td className="own-col">
+                                                    <input
+                                                        type="checkbox"
+                                                        className="own-checkbox"
+                                                        checked={isOwned}
+                                                        onChange={() =>
+                                                            toggleOwned(
+                                                                recipeIngredient.ingredientId,
+                                                            )
+                                                        }
+                                                        title="Jau ir, nav jāpērk"
+                                                    />
+                                                </td>
+                                                <td className="expand-col">
+                                                    {comparison && (
+                                                        <button
+                                                            type="button"
+                                                            className="expand-btn"
+                                                            onClick={() =>
+                                                                toggleExpand(
+                                                                    recipeIngredient.ingredientId,
+                                                                )
+                                                            }
+                                                            title={
+                                                                isExpanded
+                                                                    ? "Aizvērt"
+                                                                    : "Parādīt cenas pa veikaliem"
+                                                            }
+                                                        >
+                                                            {isExpanded ? (
+                                                                <ChevronDown
+                                                                    size={16}
+                                                                />
+                                                            ) : (
+                                                                <ChevronRight
+                                                                    size={16}
+                                                                />
+                                                            )}
+                                                        </button>
+                                                    )}
+                                                </td>
+                                                <td className="ingredient-name">
+                                                    {
+                                                        recipeIngredient
+                                                            .ingredient?.name
+                                                    }
+                                                </td>
+                                                <td>
+                                                    <input
+                                                        type="number"
+                                                        className="table-input"
+                                                        onChange={(
+                                                            event: ChangeEvent<HTMLInputElement>,
+                                                        ) => {
+                                                            onAmountChange(
+                                                                event,
+                                                                recipeIngredient,
+                                                            );
+                                                        }}
+                                                        value={
+                                                            recipeIngredient.amount *
+                                                            scale
+                                                        }
+                                                        disabled={disabled}
+                                                    />
+                                                </td>
+                                                <td>
+                                                    <input
+                                                        className="table-input"
+                                                        onChange={(
+                                                            event: ChangeEvent<HTMLInputElement>,
+                                                        ) => {
+                                                            onUomChange(
+                                                                event,
+                                                                recipeIngredient,
+                                                            );
+                                                        }}
+                                                        value={
+                                                            recipeIngredient.uom
+                                                        }
+                                                        disabled={disabled}
+                                                    />
+                                                </td>
+                                                <td className="best-deal-cell">
+                                                    {isLoading &&
+                                                        !comparison && (
+                                                            <span className="price-loading">
+                                                                Ielādē...
+                                                            </span>
+                                                        )}
+                                                    {!isLoading &&
+                                                        !comparison && (
+                                                            <span className="price-empty">
+                                                                —
+                                                            </span>
+                                                        )}
+                                                    {comparison?.bestDeal && (
+                                                        <BestDealBadge
+                                                            product={
+                                                                comparison.bestDeal
+                                                            }
+                                                        />
+                                                    )}
+                                                    {comparison &&
+                                                        !comparison.bestDeal && (
+                                                            <span className="price-empty">
+                                                                Nav datu
+                                                            </span>
+                                                        )}
+                                                </td>
+                                                <td className="action-col">
+                                                    <button
+                                                        type="button"
+                                                        className="sync-btn"
+                                                        onClick={() =>
+                                                            onSync(
+                                                                recipeIngredient.ingredientId,
+                                                            )
+                                                        }
+                                                        disabled={
+                                                            isLoading ||
+                                                            !canSync
+                                                        }
+                                                        title={
+                                                            !canSync
+                                                                ? "Atjaunināts šodien"
+                                                                : "Pārbaudīt cenas"
+                                                        }
+                                                    >
+                                                        <Renew
+                                                            size={16}
+                                                            className={
+                                                                isLoading
+                                                                    ? "spinning"
+                                                                    : ""
+                                                            }
+                                                        />
+                                                    </button>
+                                                    {!disabled && (
+                                                        <button
+                                                            type="button"
+                                                            className="remove-btn"
+                                                            onClick={() =>
+                                                                onRemoveIngredient(
+                                                                    recipeIngredient.ingredientId,
+                                                                )
+                                                            }
+                                                        >
+                                                            <Close size={16} />
+                                                        </button>
+                                                    )}
+                                                </td>
+                                            </tr>
+                                            {isExpanded && comparison && (
+                                                <tr className="expanded-row">
+                                                    <td colSpan={colSpan}>
+                                                        <ShopComparisonPanel
+                                                            comparison={
+                                                                comparison
+                                                            }
+                                                        />
+                                                    </td>
+                                                </tr>
+                                            )}
+                                        </Fragment>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    </>
                 )}
             </div>
         </BaseMultiSelect>
+    );
+};
+
+const BestDealBadge = ({ product }: { product: IPriceProduct }) => {
+    const hasDiscount =
+        product.oldPrice !== null && product.oldPrice > product.price;
+    return (
+        <a
+            href={product.productUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="best-deal-badge"
+            onClick={(e) => e.stopPropagation()}
+        >
+            <span className="best-deal-shop">{product.shop}</span>
+            <span className="best-deal-price">
+                {formatPrice(product.price, product.currency)}
+            </span>
+            {hasDiscount && (
+                <span className="best-deal-old">
+                    {formatPrice(product.oldPrice!, product.currency)}
+                </span>
+            )}
+            <span className="best-deal-unit">
+                {formatPrice(
+                    product.comparativeUnitPrice,
+                    product.currency,
+                )}
+                /{product.comparativeUnit}
+            </span>
+        </a>
+    );
+};
+
+const ShopComparisonPanel = ({
+    comparison,
+}: {
+    comparison: IPriceComparison;
+}) => {
+    const bestShop = comparison.bestDeal?.shop;
+    const shops = Object.entries(comparison.byShop);
+    return (
+        <div className="shop-comparison-panel">
+            {shops.map(([shopName, shopData]) => {
+                const all = [
+                    ...(shopData.cheapest ? [shopData.cheapest] : []),
+                    ...(shopData.alternatives ?? []),
+                ];
+                if (all.length === 0) return null;
+                const prices = all.map((p) => p.price);
+                const min = Math.min(...prices);
+                const max = Math.max(...prices);
+                const discountCount = all.filter(
+                    (p) => p.oldPrice !== null && p.oldPrice > p.price,
+                ).length;
+                const isWinner = shopName === bestShop;
+                const cheapest = shopData.cheapest ?? all[0];
+
+                return (
+                    <div
+                        key={shopName}
+                        className={`shop-column${isWinner ? " winner" : ""}`}
+                    >
+                        <div className="shop-header">
+                            <div className="shop-name">
+                                {shopName}
+                                {isWinner && (
+                                    <span className="winner-tag">
+                                        Lētākais
+                                    </span>
+                                )}
+                            </div>
+                            <div className="shop-stats">
+                                <div>
+                                    <span className="stat-label">
+                                        Lētākais
+                                    </span>
+                                    <span className="stat-value">
+                                        {formatPrice(
+                                            cheapest.price,
+                                            cheapest.currency,
+                                        )}{" "}
+                                        (
+                                        {formatPrice(
+                                            cheapest.comparativeUnitPrice,
+                                            cheapest.currency,
+                                        )}
+                                        /{cheapest.comparativeUnit})
+                                    </span>
+                                </div>
+                                <div>
+                                    <span className="stat-label">
+                                        Produkti
+                                    </span>
+                                    <span className="stat-value">
+                                        {all.length}
+                                    </span>
+                                </div>
+                                <div>
+                                    <span className="stat-label">
+                                        Diapazons
+                                    </span>
+                                    <span className="stat-value">
+                                        {formatPrice(
+                                            min,
+                                            cheapest.currency,
+                                        )}{" "}
+                                        –{" "}
+                                        {formatPrice(
+                                            max,
+                                            cheapest.currency,
+                                        )}
+                                    </span>
+                                </div>
+                                <div>
+                                    <span className="stat-label">
+                                        Akcijas
+                                    </span>
+                                    <span className="stat-value">
+                                        {discountCount}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="shop-products">
+                            {all
+                                .slice()
+                                .sort(
+                                    (a, b) =>
+                                        a.comparativeUnitPrice -
+                                        b.comparativeUnitPrice,
+                                )
+                                .map((product) => (
+                                    <ProductCard
+                                        key={product.id}
+                                        product={product}
+                                        isCheapest={
+                                            product.id === cheapest.id
+                                        }
+                                    />
+                                ))}
+                        </div>
+                    </div>
+                );
+            })}
+        </div>
+    );
+};
+
+const ProductCard = ({
+    product,
+    isCheapest,
+}: {
+    product: IPriceProduct;
+    isCheapest: boolean;
+}) => {
+    const hasDiscount =
+        product.oldPrice !== null && product.oldPrice > product.price;
+    return (
+        <a
+            href={product.productUrl}
+            target="_blank"
+            rel="noreferrer"
+            className={`product-card${isCheapest ? " cheapest" : ""}`}
+        >
+            {product.imageUrl && (
+                <img
+                    src={product.imageUrl}
+                    alt={product.title}
+                    className="product-thumb"
+                    loading="lazy"
+                />
+            )}
+            <div className="product-info">
+                <div className="product-title" title={product.title}>
+                    {product.title}
+                </div>
+                <div className="product-prices">
+                    <span className="product-price">
+                        {formatPrice(product.price, product.currency)}
+                    </span>
+                    {hasDiscount && (
+                        <span className="product-old-price">
+                            {formatPrice(
+                                product.oldPrice!,
+                                product.currency,
+                            )}
+                        </span>
+                    )}
+                    <span className="product-unit-price">
+                        {formatPrice(
+                            product.comparativeUnitPrice,
+                            product.currency,
+                        )}
+                        /{product.comparativeUnit}
+                    </span>
+                </div>
+            </div>
+        </a>
     );
 };
 
