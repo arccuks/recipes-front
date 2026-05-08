@@ -1,25 +1,20 @@
-import { useCallback, useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
 import { routes } from "../../constants/routes";
 
-// Types - Single Responsibility Principle
 type OAuthStatus = "processing" | "success" | "error";
-
-interface OAuthParams {
-    token: string | null;
-    refreshToken: string | null;
-    oauthSuccess: string | null;
-    error: string | null;
-}
 
 interface OAuthResult {
     status: OAuthStatus;
     errorMessage?: string;
 }
 
-// Constants - DRY Principle
-const OAUTH_SUCCESS_VALUE = "true";
+interface OAuthParams {
+    code: string | null;
+    error: string | null;
+}
+
 const SUCCESS_REDIRECT_DELAY = 1000;
 const ERROR_MESSAGES = {
     OAUTH_FAILED: "OAuth authentication failed",
@@ -27,16 +22,13 @@ const ERROR_MESSAGES = {
     PROCESSING_ERROR: "Failed to process OAuth authentication",
 } as const;
 
-// Custom hooks - Separation of Concerns
 const useOAuthParams = (): OAuthParams => {
     const location = useLocation();
 
     return useMemo(() => {
         const urlParams = new URLSearchParams(location.search);
         return {
-            token: urlParams.get("token"),
-            refreshToken: urlParams.get("refreshToken"),
-            oauthSuccess: urlParams.get("oauth_success"),
+            code: urlParams.get("code"),
             error: urlParams.get("error"),
         };
     }, [location.search]);
@@ -44,36 +36,10 @@ const useOAuthParams = (): OAuthParams => {
 
 const useUrlCleanup = () => {
     return useCallback(() => {
-        const newUrl = window.location.pathname;
-        window.history.replaceState({}, document.title, newUrl);
+        window.history.replaceState({}, document.title, window.location.pathname);
     }, []);
 };
 
-// Business Logic - Single Responsibility
-const processOAuthCallback = (params: OAuthParams): OAuthResult => {
-    const { token, refreshToken, oauthSuccess, error } = params;
-
-    // Handle OAuth errors first
-    if (error) {
-        return {
-            status: "error",
-            errorMessage: `${ERROR_MESSAGES.OAUTH_FAILED}: ${error}`,
-        };
-    }
-
-    // Handle successful OAuth with tokens
-    if (oauthSuccess === OAUTH_SUCCESS_VALUE && token && refreshToken) {
-        return { status: "success" };
-    }
-
-    // Handle missing or invalid parameters
-    return {
-        status: "error",
-        errorMessage: ERROR_MESSAGES.MISSING_PARAMS,
-    };
-};
-
-// UI Components - DRY Principle
 const StatusContainer: React.FC<{ children: React.ReactNode }> = ({
     children,
 }) => (
@@ -154,7 +120,6 @@ const ActionButton: React.FC<{
     </button>
 );
 
-// Status Renderers - Open/Closed Principle
 const ProcessingView: React.FC = () => (
     <StatusContainer>
         <StatusIcon type="loading" />
@@ -204,83 +169,72 @@ const ErrorView: React.FC<{
     </StatusContainer>
 );
 
-// Main Component - Interface Segregation Principle
 export const OAuthProcessor: React.FC = () => {
     const navigate = useNavigate();
     const { login } = useAuth();
     const oauthParams = useOAuthParams();
     const cleanupUrl = useUrlCleanup();
+    const [authStatus, setAuthStatus] = useState<OAuthResult>({ status: "processing" });
 
     const handleRetryLogin = useCallback(() => {
         navigate(routes.login.url);
     }, [navigate]);
 
-    const handleSuccessfulAuth = useCallback(
-        async (token: string, refreshToken: string) => {
+    useEffect(() => {
+        const { code, error } = oauthParams;
+
+        if (error) {
+            setAuthStatus({ status: "error", errorMessage: `${ERROR_MESSAGES.OAUTH_FAILED}: ${error}` });
+            return;
+        }
+
+        if (!code) {
+            setAuthStatus({ status: "error", errorMessage: ERROR_MESSAGES.MISSING_PARAMS });
+            return;
+        }
+
+        const exchangeCode = async () => {
             try {
+                const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || "http://localhost:3010";
+                const response = await fetch(`${apiBaseUrl}/api/oauth/exchange-code`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ code }),
+                });
+
+                if (!response.ok) {
+                    setAuthStatus({ status: "error", errorMessage: ERROR_MESSAGES.PROCESSING_ERROR });
+                    return;
+                }
+
+                const { token, refreshToken } = await response.json();
                 login({ token, refreshToken });
                 cleanupUrl();
+                setAuthStatus({ status: "success" });
 
-                setTimeout(() => {
-                    navigate(routes.recipes.url);
-                }, SUCCESS_REDIRECT_DELAY);
-
-                return { status: "success" as const };
+                setTimeout(() => navigate(routes.recipes.url), SUCCESS_REDIRECT_DELAY);
             } catch {
-                return {
-                    status: "error" as const,
-                    errorMessage: ERROR_MESSAGES.PROCESSING_ERROR,
-                };
+                setAuthStatus({ status: "error", errorMessage: ERROR_MESSAGES.PROCESSING_ERROR });
             }
-        },
-        [login, navigate, cleanupUrl],
-    );
-
-    // Main processing effect - Dependency Inversion Principle
-    useEffect(() => {
-        const processCallback = async () => {
-            const result = processOAuthCallback(oauthParams);
-
-            if (
-                result.status === "success" &&
-                oauthParams.token &&
-                oauthParams.refreshToken
-            ) {
-                return handleSuccessfulAuth(
-                    oauthParams.token,
-                    oauthParams.refreshToken,
-                );
-            }
-
-            return result;
         };
 
-        processCallback();
-    }, [oauthParams, handleSuccessfulAuth]);
+        exchangeCode();
+    }, [oauthParams, login, navigate, cleanupUrl]);
 
-    // Render based on current state - Strategy Pattern
-    const result = processOAuthCallback(oauthParams);
-
-    switch (result.status) {
+    switch (authStatus.status) {
         case "processing":
             return <ProcessingView />;
-
         case "success":
             return <SuccessView />;
-
         case "error":
             return (
                 <ErrorView
-                    errorMessage={
-                        result.errorMessage || ERROR_MESSAGES.PROCESSING_ERROR
-                    }
+                    errorMessage={authStatus.errorMessage || ERROR_MESSAGES.PROCESSING_ERROR}
                     onRetry={handleRetryLogin}
                 />
             );
-
         default: {
-            // Exhaustive check - ensures type safety
-            const _exhaustive: never = result.status;
+            const _exhaustive: never = authStatus.status;
             return _exhaustive;
         }
     }
