@@ -1,4 +1,5 @@
 import { Login } from "@/pages/login/Login";
+import NotFound from "@/pages/not-found/NotFound";
 import TagEdit from "@/pages/tags/TagEdit";
 import { TooltipWrapper } from "@components/tooltip/TooltipWrapper";
 import { Route, Routes } from "react-router-dom";
@@ -235,6 +236,11 @@ const App = () => {
                             }
                         />
                     </Route>
+
+                    <Route
+                        path="*"
+                        element={<PrivateRoute element={<NotFound />} />}
+                    />
                 </Routes>
                 <ToastContainer />
                 <TooltipWrapper />

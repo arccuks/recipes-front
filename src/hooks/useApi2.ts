@@ -86,9 +86,13 @@ export const useApi2 = <Q, R>({ endpoint }: IApi) => {
                 const data = await response.json();
                 return { data };
             } catch (error: unknown) {
-                const { message } = error as IResponseApiModel<R>;
-                toast.error(JSON.parse(message || "").message);
-
+                let message = (error as Error)?.message || "";
+                try {
+                    message = JSON.parse(message)?.message || message;
+                } catch {
+                    // raw text or HTML — use as-is
+                }
+                toast.error(message || "An unexpected error occurred.");
                 return { message };
             }
         },
