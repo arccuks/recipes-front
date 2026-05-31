@@ -46,7 +46,7 @@ export const Recipes = () => {
                     </ButtonCircle>
                 </Card>
                 <Card className="flex" maximizeText="Meklētājs">
-                    <RecipeFilters get={get} />
+                    <RecipeFilters get={get} count={data.length} />
                     <div className=" items-center hidden! lg:flex! border-l border-(--color-border) pl-4">
                         <ButtonCircle
                             className="p-1!"

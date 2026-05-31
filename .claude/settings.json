@@ -1,7 +1,9 @@
 {
   "permissions": {
     "allow": [
-      "Bash(Get-ChildItem -Path \"d:\\\\Work\\\\Git\\\\Arccuks\\\\recipes-front\\\\src\\\\pages\\\\recipes\\\\\" -File | Select-Object Name, FullName)"
+      "Bash(Get-ChildItem -Path \"d:\\\\Work\\\\Git\\\\Arccuks\\\\recipes-front\\\\src\\\\pages\\\\recipes\\\\\" -File | Select-Object Name, FullName)",
+      "Bash(dir \"d:\\\\Work\\\\Git\\\\Arccuks\\\\recipes-front\\\\node_modules\\\\@carbon\\\\icons-react\\\\lib\" /b)",
+      "Bash(findstr /i \"scale balance weigh\")"
     ]
   }
 }

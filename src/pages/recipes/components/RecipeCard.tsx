@@ -1,5 +1,5 @@
-import { Alarm } from "@carbon/icons-react";
-import { ButtonFilled } from "@components/buttons/ButtonFilled";
+import { Alarm, Scales } from "@carbon/icons-react";
+import { ButtonCircle } from "@components/buttons/ButtonCircle";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { routes } from "../../../constants/routes";
@@ -75,17 +75,17 @@ export const RecipeCard = ({
             </div>
 
             {/* Tags */}
-            <div className="flex flex-wrap gap-1.5 px-3 pt-3 pb-2 grow items-start content-start">
+            <div className="flex flex-wrap gap-1.5 px-3 pt-3 pb-2 grow max-h-10 overflow-hidden">
                 {recipeTags.map((rt, index) => (
                     <span
                         key={rt.id}
-                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border ${getTagStyle(index)}`}
+                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border whitespace-nowrap shrink-0 ${getTagStyle(index)}`}
                     >
                         {rt.tag?.name}
                     </span>
                 ))}
                 {!recipeTags.length && (
-                    <span className="text-xs text-(--color-text-secondary) italic">
+                    <span className="text-xs text-(--color-text-secondary) italic whitespace-nowrap">
                         Nav tagu
                     </span>
                 )}
@@ -97,7 +97,12 @@ export const RecipeCard = ({
                     <Alarm size={14} />
                     {duration} min
                 </span>
-                <ButtonFilled onClick={openScale}>Porcijas</ButtonFilled>
+                <ButtonCircle
+                    tooltip={{ tooltip: "Mainīt porcijas" }}
+                    onClick={openScale}
+                >
+                    <Scales size={16} />
+                </ButtonCircle>
             </div>
         </div>
     );
