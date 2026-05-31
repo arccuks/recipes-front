@@ -174,7 +174,11 @@ export const OAuthProcessor: React.FC = () => {
     const { login } = useAuth();
     const oauthParams = useOAuthParams();
     const cleanupUrl = useUrlCleanup();
-    const [authStatus, setAuthStatus] = useState<OAuthResult>({ status: "processing" });
+    const [authStatus, setAuthStatus] = useState<OAuthResult>(() => {
+        if (oauthParams.error) return { status: "error", errorMessage: `${ERROR_MESSAGES.OAUTH_FAILED}: ${oauthParams.error}` };
+        if (!oauthParams.code) return { status: "error", errorMessage: ERROR_MESSAGES.MISSING_PARAMS };
+        return { status: "processing" };
+    });
 
     const handleRetryLogin = useCallback(() => {
         navigate(routes.login.url);
@@ -183,15 +187,7 @@ export const OAuthProcessor: React.FC = () => {
     useEffect(() => {
         const { code, error } = oauthParams;
 
-        if (error) {
-            setAuthStatus({ status: "error", errorMessage: `${ERROR_MESSAGES.OAUTH_FAILED}: ${error}` });
-            return;
-        }
-
-        if (!code) {
-            setAuthStatus({ status: "error", errorMessage: ERROR_MESSAGES.MISSING_PARAMS });
-            return;
-        }
+        if (error || !code) return;
 
         const exchangeCode = async () => {
             try {
