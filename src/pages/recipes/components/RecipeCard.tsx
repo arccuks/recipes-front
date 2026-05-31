@@ -7,27 +7,17 @@ import { IRecipe } from "../../../interfaces/IRecipe";
 
 export interface IRecipeCard extends IRecipe {}
 
-// Beautiful tag color variants for dark theme with high contrast text
 const getTagStyle = (index: number): string => {
     const styles = [
-        // Primary accent - bright blue
         "bg-blue-500/20 text-blue-300 border-blue-500/40",
-        // Success variant - bright green
         "bg-green-500/20 text-green-300 border-green-500/40",
-        // Warning variant - bright amber
         "bg-amber-500/20 text-amber-300 border-amber-500/40",
-        // Purple variant - bright purple
         "bg-purple-500/20 text-purple-300 border-purple-500/40",
-        // Pink variant - bright pink
         "bg-pink-500/20 text-pink-300 border-pink-500/40",
-        // Teal variant - bright teal
         "bg-teal-500/20 text-teal-300 border-teal-500/40",
-        // Indigo variant - bright indigo
         "bg-indigo-500/20 text-indigo-300 border-indigo-500/40",
-        // Orange variant - bright orange
         "bg-orange-500/20 text-orange-300 border-orange-500/40",
     ];
-
     return styles[index % styles.length];
 };
 
@@ -45,18 +35,15 @@ export const RecipeCard = ({
             toast.error("Bad data");
             return;
         }
-
         navigate(routes.recipeEdit.url(id));
     };
 
     const openScale = (event: React.MouseEvent<HTMLButtonElement>) => {
         event.stopPropagation();
-
         if (!id) {
             toast.error("Bad data");
             return;
         }
-
         navigate(routes.recipeScale.url(id));
     };
 
@@ -64,56 +51,53 @@ export const RecipeCard = ({
         if (image) {
             return `${import.meta.env.VITE_API_BASE_URL}/${image}`;
         }
-
         return "/No-Image-Placeholder.svg";
     };
 
     return (
         <div
-            className="flex flex-col bg-(--color-surface) border-2 border-(--color-border) rounded-xl w-70 overflow-hidden
-            cursor-pointer hover:scale-102 hover:bg-(--color-card-bg-hover) "
+            className="group flex flex-col bg-(--color-surface) border border-(--color-border) rounded-xl overflow-hidden
+                cursor-pointer transition-all duration-200
+                hover:shadow-xl hover:shadow-black/50 hover:-translate-y-0.5 hover:border-(--color-accent)/40"
             onClick={openEdit}
         >
-            <img
-                src={imagePath()}
-                alt="missing image"
-                className="w-full h-60 border-b border-(--color-border) object-cover"
-            />
-            <h3 className="border-b border-(--color-border) text-md text-center py-2 grow text-bold text-(--color-text-primary)">
-                {name}
-            </h3>
-            <div className="flex p-2 gap-2">
-                <div className="flex flex-col grow gap-2">
-                    <h4 className="flex text-xs align-items-center text-(--color-text-secondary)">
-                        <Alarm /> {duration} minūtes
-                    </h4>
-                    <div className="flex gap-2 flex-wrap max-h-8 overflow-hidden">
-                        {recipeTags.map((rt, index) => (
-                            <span
-                                key={rt.id}
-                                className={`
-                                    inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border-2
-                                    ${getTagStyle(index)}
-                                `}
-                            >
-                                {rt.tag?.name}
-                            </span>
-                        ))}
+            {/* Image with gradient name overlay */}
+            <div className="relative overflow-hidden shrink-0">
+                <img
+                    src={imagePath()}
+                    alt={name}
+                    className="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                <h3 className="absolute bottom-0 left-0 right-0 px-3 pb-3 pt-6 text-white font-semibold text-sm leading-snug line-clamp-2 drop-shadow">
+                    {name}
+                </h3>
+            </div>
 
-                        {!recipeTags.length && (
-                            <span
-                                className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium
-                                border border-(--color-border) bg-(--color-surface-alt)
-                                text-(--color-text-secondary) opacity-60"
-                            >
-                                Nav tagu
-                            </span>
-                        )}
-                    </div>
-                </div>
-                <div className="content-end">
-                    <ButtonFilled onClick={openScale}>Porcijas</ButtonFilled>
-                </div>
+            {/* Tags */}
+            <div className="flex flex-wrap gap-1.5 px-3 pt-3 pb-2 grow items-start content-start">
+                {recipeTags.map((rt, index) => (
+                    <span
+                        key={rt.id}
+                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border ${getTagStyle(index)}`}
+                    >
+                        {rt.tag?.name}
+                    </span>
+                ))}
+                {!recipeTags.length && (
+                    <span className="text-xs text-(--color-text-secondary) italic">
+                        Nav tagu
+                    </span>
+                )}
+            </div>
+
+            {/* Footer */}
+            <div className="flex items-center justify-between px-3 pb-3 pt-2 mt-auto border-t border-(--color-border)">
+                <span className="flex items-center gap-1.5 text-xs text-(--color-text-secondary)">
+                    <Alarm size={14} />
+                    {duration} min
+                </span>
+                <ButtonFilled onClick={openScale}>Porcijas</ButtonFilled>
             </div>
         </div>
     );

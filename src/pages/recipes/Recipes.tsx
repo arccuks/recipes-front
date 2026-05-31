@@ -57,10 +57,12 @@ export const Recipes = () => {
                         </ButtonCircle>
                     </div>
                 </Card>
-                <Card className="flex flex-wrap gap-4 justify-center">
-                    {data.map((recipe, index) => (
-                        <RecipeCard key={`${recipe.id}-${index}`} {...recipe} />
-                    ))}
+                <Card>
+                    <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-4">
+                        {data.map((recipe, index) => (
+                            <RecipeCard key={`${recipe.id}-${index}`} {...recipe} />
+                        ))}
+                    </div>
                 </Card>
             </div>
         </Layout>

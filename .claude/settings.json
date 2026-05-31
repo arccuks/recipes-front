@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(Get-ChildItem -Path \"d:\\\\Work\\\\Git\\\\Arccuks\\\\recipes-front\\\\src\\\\pages\\\\recipes\\\\\" -File | Select-Object Name, FullName)"
+    ]
+  }
+}

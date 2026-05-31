@@ -6,7 +6,6 @@ import { IngredientSelect } from "@components/selects/IngredientSelect";
 import { TagSelect } from "@components/selects/TagSelect";
 import { RangeSlider } from "@components/sliders/RangeSlider";
 import { IRecipeSearchDto } from "../../../interfaces/IRecipeSearchDto";
-import "./RecipeFilters.css";
 
 export interface IRecipeFilters {
     get: (item: IRecipeSearchDto) => Promise<boolean>;
