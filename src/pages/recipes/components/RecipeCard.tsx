@@ -57,18 +57,18 @@ export const RecipeCard = ({
     return (
         <div
             className="group flex flex-col bg-(--color-surface) border border-(--color-border) rounded-xl overflow-hidden
-                cursor-pointer transition-all duration-200
-                hover:shadow-xl hover:shadow-black/50 hover:-translate-y-0.5 hover:border-(--color-accent)/40"
+                cursor-pointer transition-all duration-200 
+                hover:shadow-xl hover:shadow-black/50 hover:-translate-y-1 hover:border-(--color-accent)/40"
             onClick={openEdit}
         >
             {/* Image with gradient name overlay */}
-            <div className="relative overflow-hidden shrink-0">
+            <div className="relative shrink-0">
                 <img
                     src={imagePath()}
                     alt={name}
-                    className="w-full h-48 object-cover transition-transform duration-300 group-hover:scale-105"
+                    className="w-full h-48 object-cover block"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent" />
                 <h3 className="absolute bottom-0 left-0 right-0 px-3 pb-3 pt-6 text-white font-semibold text-sm leading-snug line-clamp-2 drop-shadow">
                     {name}
                 </h3>
