@@ -288,6 +288,17 @@ export const RecipesForm = ({
                 recipeIngredients={item.recipeIngredients}
                 scale={scaleValue}
                 disabled={disabledInputs}
+                scaleMode={scalePortions}
+                defaultShowPrices={!scalePortions}
+                onIngredientAmountChange={
+                    scalePortions
+                        ? (newAmount, originalAmount) => {
+                              if (originalAmount > 0) {
+                                  setScale((newAmount / originalAmount) * item.portion);
+                              }
+                          }
+                        : undefined
+                }
             />
             {extraActions()}
         </DefaultForm>

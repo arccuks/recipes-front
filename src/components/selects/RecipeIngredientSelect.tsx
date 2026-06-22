@@ -41,8 +41,11 @@ export interface IRecipeIngredientSelect {
     onIngredientChange: (
         newValues: MultiValue<IMultiValueOption<IIngredient>>,
     ) => void;
+    onIngredientAmountChange?: (newAmount: number, originalAmount: number) => void;
     scale?: number;
     disabled?: boolean;
+    scaleMode?: boolean;
+    defaultShowPrices?: boolean;
 }
 
 const isToday = (dateStr: string) => {
@@ -62,11 +65,16 @@ const RecipeIngredientSelect = ({
     onAmountChange,
     onUomChange,
     onIngredientChange,
+    onIngredientAmountChange,
     recipeIngredients,
     scale = 1,
     disabled,
+    scaleMode,
+    defaultShowPrices = true,
 }: IRecipeIngredientSelect) => {
     const [input, setInput] = useState<undefined | string>("");
+    const [draftAmounts, setDraftAmounts] = useState<Record<number, string>>({});
+    const [showPrices, setShowPrices] = useState(defaultShowPrices);
     const [expandedIds, setExpandedIds] = useState<Set<number>>(new Set());
     const [ownedIds, setOwnedIds] = useState<Set<number>>(new Set());
     const { post, isErrorResponse } = useRequestBuilder();
@@ -79,6 +87,10 @@ const RecipeIngredientSelect = ({
     useEffect(() => {
         get();
     }, [get]);
+
+    useEffect(() => {
+        if (scaleMode) setDraftAmounts({});
+    }, [scale, scaleMode]);
 
     useEffect(() => {
         recipeIngredients.forEach((ri) => {
@@ -247,7 +259,17 @@ const RecipeIngredientSelect = ({
                 )}
                 {recipeIngredients.length > 0 && (
                     <>
-                        {hasAnyPriceData && shopSummary.needed > 0 && (
+                        <div className="price-toggle-row">
+                            <label className="price-toggle-label">
+                                <input
+                                    type="checkbox"
+                                    checked={showPrices}
+                                    onChange={(e) => setShowPrices(e.target.checked)}
+                                />
+                                Rādīt cenas
+                            </label>
+                        </div>
+                        {showPrices && hasAnyPriceData && shopSummary.needed > 0 && (
                             <div className="price-summary-strip">
                                 <div className="price-summary-row">
                                     <span className="price-summary-label">
@@ -322,11 +344,11 @@ const RecipeIngredientSelect = ({
                                     <th className="own-col" title="Jau ir">
                                         ✓
                                     </th>
-                                    <th className="expand-col"></th>
+                                    {showPrices && <th className="expand-col"></th>}
                                     <th>Sastāvdaļa</th>
                                     <th>Daudzums</th>
                                     <th>Mērvienība</th>
-                                    <th>Labākais piedāvājums</th>
+                                    {showPrices && <th>Labākais piedāvājums</th>}
                                     <th></th>
                                 </tr>
                             </thead>
@@ -348,7 +370,7 @@ const RecipeIngredientSelect = ({
                                     const isOwned = ownedIds.has(
                                         recipeIngredient.ingredientId,
                                     );
-                                    const colSpan = 7;
+                                    const colSpan = showPrices ? 7 : 5;
 
                                     return (
                                         <Fragment
@@ -374,6 +396,7 @@ const RecipeIngredientSelect = ({
                                                         title="Jau ir, nav jāpērk"
                                                     />
                                                 </td>
+                                                {showPrices && (
                                                 <td className="expand-col">
                                                     {comparison && (
                                                         <button
@@ -402,6 +425,7 @@ const RecipeIngredientSelect = ({
                                                         </button>
                                                     )}
                                                 </td>
+                                                )}
                                                 <td className="ingredient-name">
                                                     {
                                                         recipeIngredient
@@ -412,19 +436,43 @@ const RecipeIngredientSelect = ({
                                                     <input
                                                         type="number"
                                                         className="table-input"
-                                                        onChange={(
-                                                            event: ChangeEvent<HTMLInputElement>,
-                                                        ) => {
-                                                            onAmountChange(
-                                                                event,
-                                                                recipeIngredient,
-                                                            );
+                                                        onChange={(event: ChangeEvent<HTMLInputElement>) => {
+                                                            if (scaleMode) {
+                                                                setDraftAmounts(prev => ({
+                                                                    ...prev,
+                                                                    [recipeIngredient.ingredientId]: event.target.value,
+                                                                }));
+                                                            } else {
+                                                                onAmountChange(event, recipeIngredient);
+                                                            }
+                                                        }}
+                                                        onBlur={() => {
+                                                            if (scaleMode && onIngredientAmountChange) {
+                                                                const draft = draftAmounts[recipeIngredient.ingredientId];
+                                                                if (draft !== undefined) {
+                                                                    const newAmount = Number(draft) || 0;
+                                                                    if (newAmount > 0 && recipeIngredient.amount > 0) {
+                                                                        onIngredientAmountChange(newAmount, recipeIngredient.amount);
+                                                                    }
+                                                                    setDraftAmounts(prev => {
+                                                                        const next = { ...prev };
+                                                                        delete next[recipeIngredient.ingredientId];
+                                                                        return next;
+                                                                    });
+                                                                }
+                                                            }
+                                                        }}
+                                                        onKeyDown={(event) => {
+                                                            if (scaleMode && event.key === 'Enter') {
+                                                                event.currentTarget.blur();
+                                                            }
                                                         }}
                                                         value={
-                                                            recipeIngredient.amount *
-                                                            scale
+                                                            scaleMode && draftAmounts[recipeIngredient.ingredientId] !== undefined
+                                                                ? draftAmounts[recipeIngredient.ingredientId]
+                                                                : recipeIngredient.amount * scale
                                                         }
-                                                        disabled={disabled}
+                                                        disabled={scaleMode ? false : disabled}
                                                     />
                                                 </td>
                                                 <td>
@@ -444,6 +492,7 @@ const RecipeIngredientSelect = ({
                                                         disabled={disabled}
                                                     />
                                                 </td>
+                                                {showPrices && (
                                                 <td className="best-deal-cell">
                                                     {isLoading &&
                                                         !comparison && (
@@ -471,7 +520,9 @@ const RecipeIngredientSelect = ({
                                                             </span>
                                                         )}
                                                 </td>
+                                                )}
                                                 <td className="action-col">
+                                                    {showPrices && (
                                                     <button
                                                         type="button"
                                                         className="sync-btn"
@@ -499,6 +550,7 @@ const RecipeIngredientSelect = ({
                                                             }
                                                         />
                                                     </button>
+                                                    )}
                                                     {!disabled && (
                                                         <button
                                                             type="button"
@@ -514,7 +566,7 @@ const RecipeIngredientSelect = ({
                                                     )}
                                                 </td>
                                             </tr>
-                                            {isExpanded && comparison && (
+                                            {showPrices && isExpanded && comparison && (
                                                 <tr className="expanded-row">
                                                     <td colSpan={colSpan}>
                                                         <ShopComparisonPanel
