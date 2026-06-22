@@ -315,6 +315,7 @@ const RecipeIngredientSelect = ({
                                 )}
                             </div>
                         )}
+                        <div className="overflow-x-auto">
                         <table className="recipe-ingredient-table">
                             <thead>
                                 <tr>
@@ -529,6 +530,7 @@ const RecipeIngredientSelect = ({
                                 })}
                             </tbody>
                         </table>
+                        </div>
                     </>
                 )}
             </div>
