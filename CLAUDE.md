@@ -111,6 +111,10 @@ Admin-only routes use `protectionRole={AppRoles.Admin}` on `PrivateRoute`.
 
 ---
 
+## Design Principles
+
+- **Mobile First:** Design and implement for mobile viewports first, then scale up to desktop. Use Tailwind's unprefixed classes for mobile, then `sm:` / `lg:` prefixes for larger breakpoints. Every layout change must be verified on mobile before considering desktop.
+
 ## Core Principles
 
 - **Simplicity First:** Make every change as simple as possible. Impact minimal code.

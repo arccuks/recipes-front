@@ -237,6 +237,13 @@ export const RecipesForm = ({
             hideSaveButton={scalePortions}
             footerMidButton={portionButton()}
         >
+            <Input
+                onChange={onNameChange}
+                value={item.name}
+                id="name"
+                label="Nosaukums"
+                disabled={disabledInputs}
+            />
             <div className="flex flex-col lg:flex-row gap-4">
                 <ImagePreview
                     onClearClick={clearImage}
@@ -245,11 +252,25 @@ export const RecipesForm = ({
                 />
                 <FileUploader handleFile={setImage} disabled={disabledInputs} />
             </div>
-            <Input
-                onChange={onNameChange}
-                value={item.name}
-                id="name"
-                label="Nosaukums"
+            <div className="flex flex-col sm:flex-row gap-4">
+                <Input
+                    onChange={onDurationChange}
+                    value={item.duration}
+                    id="duration"
+                    label="Ilgums, min"
+                    disabled={disabledInputs}
+                />
+                <Input
+                    onChange={onPortionChange}
+                    value={item.portion}
+                    id="portion"
+                    label="Porcijas"
+                    disabled={disabledInputs}
+                />
+            </div>
+            <TagSelect
+                onTagChange={onTagChange}
+                tags={item.recipeTags.map((rt) => rt.tag!)}
                 disabled={disabledInputs}
             />
             <Suspense fallback={<div>Loading...</div>}>
@@ -260,25 +281,6 @@ export const RecipesForm = ({
                     disabled={disabledInputs}
                 />
             </Suspense>
-            <Input
-                onChange={onDurationChange}
-                value={item.duration}
-                id="duration"
-                label="Ilgums, min"
-                disabled={disabledInputs}
-            />
-            <Input
-                onChange={onPortionChange}
-                value={item.portion}
-                id="portion"
-                label="Porcijas"
-                disabled={disabledInputs}
-            />
-            <TagSelect
-                onTagChange={onTagChange}
-                tags={item.recipeTags.map((rt) => rt.tag!)}
-                disabled={disabledInputs}
-            />
             <RecipeIngredientSelect
                 onAmountChange={onAmountChange}
                 onUomChange={onUomChange}
