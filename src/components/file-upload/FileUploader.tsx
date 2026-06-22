@@ -1,7 +1,6 @@
 import { DragEvent, useState } from "react";
 import { toast } from "react-toastify";
 import { Classname } from "../../utils/Classname";
-import { Label } from "../label/Label";
 
 export interface IFileUploader {
     handleFile: (file: File) => Promise<void>;
@@ -18,7 +17,7 @@ export const FileUploader = ({
 }: IFileUploader) => {
     const [isDragging, setIsDragging] = useState(false);
 
-    const handleDragOver = (event: DragEvent<HTMLDivElement>) => {
+    const handleDragOver = (event: DragEvent<HTMLLabelElement>) => {
         event.preventDefault();
 
         if (disabled) {
@@ -57,7 +56,7 @@ export const FileUploader = ({
         }
     };
 
-    const handleDrop = async (event: DragEvent<HTMLDivElement>) => {
+    const handleDrop = async (event: DragEvent<HTMLLabelElement>) => {
         event.preventDefault();
 
         if (disabled) {
@@ -69,62 +68,51 @@ export const FileUploader = ({
     };
 
     const handleFileChange = async (
-        event: React.ChangeEvent<HTMLInputElement>
+        event: React.ChangeEvent<HTMLInputElement>,
     ) => {
         await processFile(event.target.files?.[0]);
     };
 
-    const doFileInputClick = () => {
-        if (disabled) {
-            return;
-        }
-
-        const hiddenFileInput =
-            document.querySelector<HTMLInputElement>("#fileInput");
-        hiddenFileInput?.click();
-    };
-
     const cn = new Classname();
     cn.add(
-        `border-2 border-dashed border-[var(--color-input-border)] 
-        rounded-md text-center grow content-center  bg-[var(--color-input-bg)] p-1`
+        `border-2 border-dashed border-[var(--color-input-border)]
+        rounded-md text-center grow content-center  bg-[var(--color-input-bg)] p-1`,
     );
     cn.add(
         "bg-[var(--color-input-bg-hover)] border-[var(--color-input-focus)]",
-        isDragging
+        isDragging,
     );
     cn.add(
         "cursor-not-allowed bg-[var(--color-input-bg-disabled)] text-[var(--color-text-disabled)]",
-        !!disabled
+        !!disabled,
     );
     cn.add(
         "cursor-pointer hover:bg-[var(--color-input-bg-hover)] text-[var(--color-text-primary)]",
-        !disabled
+        !disabled,
     );
 
     return (
-        <div
+        <label
             className={cn.classname}
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
-            onClick={doFileInputClick}
         >
             <input
                 type="file"
                 onChange={handleFileChange}
                 className="hidden"
-                id="fileInput"
                 disabled={disabled}
             />
-            <Label
-                htmlFor="fileInput"
-                className={`cursor-pointer ${
-                    disabled &&
-                    "text-[var(--color-text-disabled)] cursor-not-allowed"
+            <span
+                className={`text-sm font-medium ${
+                    disabled
+                        ? "text-(--color-text-disabled) cursor-not-allowed"
+                        : "cursor-pointer"
                 }`}
-                label={isDragging ? releaseText : placeholderText}
-            />
-        </div>
+            >
+                {isDragging ? releaseText : placeholderText}
+            </span>
+        </label>
     );
 };

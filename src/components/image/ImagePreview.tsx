@@ -13,7 +13,7 @@ export const ImagePreview = ({
 }: IImagePreview) => {
     const noImagePath = "/No-Image-Placeholder.svg";
     return (
-        <span className="flex justify-center relative border-2 border-[var(--color-input-border)] rounded-md overflow-hidden">
+        <span className="flex justify-center relative border-2 border-(--color-input-border) rounded-md overflow-hidden">
             <a href={imagePath || noImagePath} target="_blank">
                 <img
                     src={imagePath || noImagePath}
