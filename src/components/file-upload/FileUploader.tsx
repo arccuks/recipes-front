@@ -1,5 +1,6 @@
 import { DragEvent, useState } from "react";
 import { toast } from "react-toastify";
+import { CloudUpload } from "@carbon/icons-react";
 import { Classname } from "../../utils/Classname";
 
 export interface IFileUploader {
@@ -76,7 +77,7 @@ export const FileUploader = ({
     const cn = new Classname();
     cn.add(
         `border-2 border-dashed border-[var(--color-input-border)]
-        rounded-md text-center grow content-center  bg-[var(--color-input-bg)] p-1`,
+        rounded-md text-center grow content-center bg-[var(--color-input-bg)] py-4 px-2 sm:py-2 sm:px-1`,
     );
     cn.add(
         "bg-[var(--color-input-bg-hover)] border-[var(--color-input-focus)]",
@@ -105,13 +106,16 @@ export const FileUploader = ({
                 disabled={disabled}
             />
             <span
-                className={`text-sm font-medium ${
+                className={`flex items-center justify-center gap-2 text-sm font-medium ${
                     disabled
                         ? "text-(--color-text-disabled) cursor-not-allowed"
                         : "cursor-pointer"
                 }`}
             >
-                {isDragging ? releaseText : placeholderText}
+                <CloudUpload size={20} />
+                <span className="hidden sm:inline">
+                    {isDragging ? releaseText : placeholderText}
+                </span>
             </span>
         </label>
     );
