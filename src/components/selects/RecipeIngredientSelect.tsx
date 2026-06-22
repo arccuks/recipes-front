@@ -73,7 +73,7 @@ const RecipeIngredientSelect = ({
     defaultShowPrices = true,
 }: IRecipeIngredientSelect) => {
     const [input, setInput] = useState<undefined | string>("");
-    const [draftAmounts, setDraftAmounts] = useState<Record<number, string>>({});
+    const [draftAmounts, setDraftAmounts] = useState<Record<number, { value: string; atScale: number }>>({});
     const [showPrices, setShowPrices] = useState(defaultShowPrices);
     const [expandedIds, setExpandedIds] = useState<Set<number>>(new Set());
     const [ownedIds, setOwnedIds] = useState<Set<number>>(new Set());
@@ -87,10 +87,6 @@ const RecipeIngredientSelect = ({
     useEffect(() => {
         get();
     }, [get]);
-
-    useEffect(() => {
-        if (scaleMode) setDraftAmounts({});
-    }, [scale, scaleMode]);
 
     useEffect(() => {
         recipeIngredients.forEach((ri) => {
@@ -440,7 +436,7 @@ const RecipeIngredientSelect = ({
                                                             if (scaleMode) {
                                                                 setDraftAmounts(prev => ({
                                                                     ...prev,
-                                                                    [recipeIngredient.ingredientId]: event.target.value,
+                                                                    [recipeIngredient.ingredientId]: { value: event.target.value, atScale: scale },
                                                                 }));
                                                             } else {
                                                                 onAmountChange(event, recipeIngredient);
@@ -450,7 +446,7 @@ const RecipeIngredientSelect = ({
                                                             if (scaleMode && onIngredientAmountChange) {
                                                                 const draft = draftAmounts[recipeIngredient.ingredientId];
                                                                 if (draft !== undefined) {
-                                                                    const newAmount = Number(draft) || 0;
+                                                                    const newAmount = Number(draft.value) || 0;
                                                                     if (newAmount > 0 && recipeIngredient.amount > 0) {
                                                                         onIngredientAmountChange(newAmount, recipeIngredient.amount);
                                                                     }
@@ -467,11 +463,12 @@ const RecipeIngredientSelect = ({
                                                                 event.currentTarget.blur();
                                                             }
                                                         }}
-                                                        value={
-                                                            scaleMode && draftAmounts[recipeIngredient.ingredientId] !== undefined
-                                                                ? draftAmounts[recipeIngredient.ingredientId]
-                                                                : recipeIngredient.amount * scale
-                                                        }
+                                                        value={(() => {
+                                                            const draft = draftAmounts[recipeIngredient.ingredientId];
+                                                            return scaleMode && draft?.atScale === scale
+                                                                ? draft.value
+                                                                : recipeIngredient.amount * scale;
+                                                        })()}
                                                         disabled={scaleMode ? false : disabled}
                                                     />
                                                 </td>
