@@ -104,7 +104,6 @@ export const Login = () => {
                         <ButtonFilled
                             onClick={handleOAuthLogin}
                             className="bg-blue-600 hover:bg-blue-700 text-white relative"
-                            disabled
                         >
                             <IbmCloudGateKeeper
                                 size={16}
