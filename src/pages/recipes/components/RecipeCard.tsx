@@ -1,10 +1,15 @@
-import { Alarm, Image, Scales } from "@carbon/icons-react";
+import { Alarm, Scales } from "@carbon/icons-react";
 import { ButtonCircle } from "@components/buttons/ButtonCircle";
+import { ImageCarousel } from "@components/image/ImageCarousel";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { routes } from "../../../constants/routes";
 import { IRecipe } from "../../../interfaces/IRecipe";
-import { NO_IMAGE_PATH, resolveImageSrc } from "../../../utils/ImagePath";
+import {
+    imageKey,
+    NO_IMAGE_PATH,
+    resolveImageSrc,
+} from "../../../utils/ImagePath";
 
 export interface IRecipeCard extends IRecipe {}
 
@@ -50,6 +55,12 @@ export const RecipeCard = ({
 
     const coverPath = resolveImageSrc(recipeImages[0]) ?? NO_IMAGE_PATH;
 
+    const carouselImages = recipeImages.map((image, index) => ({
+        key: imageKey(image, index),
+        src: resolveImageSrc(image) ?? NO_IMAGE_PATH,
+        alt: name,
+    }));
+
     return (
         <div
             className="group flex flex-col bg-(--color-surface) border border-(--color-border) rounded-xl overflow-hidden
@@ -57,27 +68,30 @@ export const RecipeCard = ({
                 hover:shadow-xl hover:shadow-black/50 hover:-translate-y-1 hover:border-(--color-accent)/40"
             onClick={openEdit}
         >
-            {/* Image with gradient name overlay */}
+            {/* Image with gradient name overlay - several images become a carousel */}
             <div className="relative shrink-0">
-                <img
-                    src={coverPath}
-                    alt={name}
-                    className="w-full h-48 object-cover block"
-                />
-                <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent" />
-                {recipeImages.length > 1 && (
-                    <span className="absolute top-2 right-2 flex items-center gap-1 rounded-full bg-black/70 px-2 py-0.5 text-xs text-white">
-                        <Image size={12} />
-                        {recipeImages.length}
-                    </span>
+                {carouselImages.length > 1 ? (
+                    <ImageCarousel
+                        images={carouselImages}
+                        viewportClassName="h-48 aspect-auto rounded-none border-0"
+                        showThumbnails={false}
+                        showFullSizeLink={false}
+                    />
+                ) : (
+                    <img
+                        src={coverPath}
+                        alt={name}
+                        className="w-full h-48 object-cover block"
+                    />
                 )}
-                <h3 className="absolute bottom-0 left-0 right-0 px-3 pb-3 pt-6 text-white font-semibold text-sm leading-snug line-clamp-2 drop-shadow">
+                <div className="absolute inset-0 pointer-events-none bg-linear-to-t from-black/80 via-black/20 to-transparent" />
+                <h3 className="absolute bottom-0 left-0 right-0 px-3 pb-3 pt-6 pointer-events-none text-white font-semibold text-sm leading-snug line-clamp-2 drop-shadow">
                     {name}
                 </h3>
             </div>
 
             {/* Tags */}
-            <div className="flex flex-wrap gap-1.5 px-3 pt-3 pb-2 grow max-h-10 overflow-hidden">
+            <div className="flex flex-wrap gap-2 px-3 pt-3 pb-2 grow max-h-10 overflow-hidden">
                 {recipeTags.map((rt, index) => (
                     <span
                         key={rt.id}

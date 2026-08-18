@@ -2,7 +2,11 @@ import { FileUploader } from "@components/file-upload/FileUploader";
 import { ICarouselImage, ImageCarousel } from "@components/image/ImageCarousel";
 import { IRecipeImage } from "@interfaces/IRecipeImage";
 import { toast } from "react-toastify";
-import { NO_IMAGE_PATH, resolveImageSrc } from "../../../utils/ImagePath";
+import {
+    imageKey,
+    NO_IMAGE_PATH,
+    resolveImageSrc,
+} from "../../../utils/ImagePath";
 
 /** Kept in sync with MAX_RECIPE_IMAGES on the API. */
 export const MAX_RECIPE_IMAGES = 10;
@@ -33,7 +37,7 @@ export const RecipeImages = ({
     disabled,
 }: IRecipeImages) => {
     const carouselImages: ICarouselImage[] = images.map((image, index) => ({
-        key: String(image.id ?? image.uid ?? index),
+        key: imageKey(image, index),
         src: resolveImageSrc(image) ?? NO_IMAGE_PATH,
         alt: `Receptes bilde ${index + 1}`,
         href: image.path ? resolveImageSrc({ path: image.path }) : undefined,

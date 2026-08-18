@@ -81,3 +81,43 @@ Request payload - array order IS the carousel order (index becomes `sortOrder`):
 
 - No click-through in a browser: this session has no browser automation and the pages are behind login.
   Worth a manual pass on add / edit / scale (upload several, reorder, delete, save, reload).
+
+---
+
+## Follow-up: carousel on the recipe list cards
+
+Cards in [Recipes.tsx](src/pages/recipes/Recipes.tsx) showed only image 0 plus a count badge. Recipes with
+several images now get a real carousel on the card; one or no image keeps the plain `<img>` exactly as before.
+
+The card is one big click target (`onClick` -> edit), so the carousel had to become safe to nest inside a
+clickable parent:
+
+- [x] `ImageCarousel`: a finished swipe fires a click - `onClickCapture` swallows it so it cannot reach the
+      card, and every internal control (arrows, thumbnails, reorder, delete, full size link) stops click
+      propagation
+- [x] `ImageCarousel`: new `viewportClassName` (twMerge, so `h-48 aspect-auto rounded-none border-0` replaces
+      the default 4:3 bordered box), `showThumbnails`, `showFullSizeLink`; empty `emptyText` renders no caption
+- [x] `ImageCarousel`: slides other than the visible first one are `loading="lazy"` - a list of cards must not
+      pull every image of every recipe up front
+- [x] `RecipeCard`: carousel when `recipeImages.length > 1`, gradient + title get `pointer-events-none` so the
+      arrows stay clickable, count badge dropped (the carousel's own `1 / 3` counter replaces it)
+- [x] `ImagePath.ts`: `imageKey(image, index)` - prefixed keys (`id-2` / `new-1` / `index-2`)
+
+### Fixed along the way
+
+- `String(image.id ?? index)` could produce the same react key twice: a new image at index 2 collided with a
+  stored image whose id is 2. Both mappings now use the prefixed `imageKey` helper.
+
+### Verification performed
+
+- `npm run type-check`, `npm run lint` (0 warnings), `npm run build` all clean.
+- Render check re-run (temporary `ssr-check.tsx` via `vite build --ssr`, then deleted): 34/34 assertions.
+  Card with 3 images -> 3 slides, arrows, `1 / 3`, first eager and the rest lazy, no thumbnails, no full size
+  link, no edit controls, 4:3 box and rounded corners overridden, both overlays `pointer-events-none`.
+  Card with 1 and with 0 images -> plain image, no carousel chrome. Form carousel keeps thumbnails, full size
+  link, 4:3 box and edit controls; read-only and empty states unchanged. Keys unique across mixed data.
+
+### Not verified
+
+- Still no browser pass: swipe-versus-click on a real touch device is the one thing the render check cannot
+  cover. Worth a quick check that swiping a card changes image without opening the recipe.

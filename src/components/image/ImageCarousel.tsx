@@ -24,7 +24,11 @@ export interface ICarouselImage {
 export interface IImageCarousel {
     images: ICarouselImage[];
     className?: string;
+    /** Overrides viewport classes, e.g. a fixed height instead of the default 4:3 box. */
+    viewportClassName?: string;
     emptyText?: string;
+    showThumbnails?: boolean;
+    showFullSizeLink?: boolean;
     /** Providing it turns on the delete control for the visible image. */
     onRemove?: (index: number) => void;
     /** Providing it turns on the reorder controls for the visible image. */
@@ -36,7 +40,10 @@ const SWIPE_THRESHOLD_PX = 40;
 export const ImageCarousel = ({
     images,
     className,
+    viewportClassName,
     emptyText = "Nav bilžu",
+    showThumbnails = true,
+    showFullSizeLink = true,
     onRemove,
     onMove,
 }: IImageCarousel) => {
@@ -44,6 +51,7 @@ export const ImageCarousel = ({
     const [dragDx, setDragDx] = useState(0);
     const [dragging, setDragging] = useState(false);
     const dragStartX = useRef<number | null>(null);
+    const swiped = useRef(false);
     const previousCount = useRef(images.length);
 
     const lastIndex = Math.max(images.length - 1, 0);
@@ -77,6 +85,8 @@ export const ImageCarousel = ({
     };
 
     const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+        swiped.current = false;
+
         if (
             images.length < 2 ||
             (event.pointerType === "mouse" && event.button !== 0)
@@ -109,8 +119,27 @@ export const ImageCarousel = ({
             return;
         }
 
+        swiped.current = true;
         goTo(dragDx < 0 ? index + 1 : index - 1);
     };
+
+    /** A finished swipe still fires a click - it must not reach a clickable parent. */
+    const handleClickCapture = (event: React.MouseEvent<HTMLDivElement>) => {
+        if (!swiped.current) {
+            return;
+        }
+
+        swiped.current = false;
+        event.stopPropagation();
+        event.preventDefault();
+    };
+
+    /** Carousel controls stay inside the carousel, even when it sits in a clickable card. */
+    const withoutBubbling =
+        (handler: () => void) => (event: React.MouseEvent) => {
+            event.stopPropagation();
+            handler();
+        };
 
     /** Keeps a press on an overlay control from turning into a swipe. */
     const stopDrag = (event: React.PointerEvent<HTMLElement>) => {
@@ -133,7 +162,7 @@ export const ImageCarousel = ({
         `relative w-full aspect-[4/3] overflow-hidden select-none touch-pan-y outline-none
         rounded-md border-2 border-(--color-input-border) bg-(--color-input-bg)
         focus-visible:border-(--color-input-focus)`,
-    ).classname;
+    ).add(viewportClassName).classname;
 
     if (!images.length) {
         return (
@@ -144,9 +173,11 @@ export const ImageCarousel = ({
                         alt={emptyText}
                         className="w-full h-full object-contain opacity-50"
                     />
-                    <span className="absolute bottom-2 left-0 right-0 text-center text-xs text-(--color-text-secondary)">
-                        {emptyText}
-                    </span>
+                    {emptyText && (
+                        <span className="absolute bottom-2 left-0 right-0 text-center text-xs text-(--color-text-secondary)">
+                            {emptyText}
+                        </span>
+                    )}
                 </div>
             </div>
         );
@@ -176,6 +207,7 @@ export const ImageCarousel = ({
                 onPointerUp={handlePointerEnd}
                 onPointerLeave={handlePointerEnd}
                 onPointerCancel={handlePointerEnd}
+                onClickCapture={handleClickCapture}
                 onKeyDown={handleKeyDown}
             >
                 <div
@@ -193,6 +225,7 @@ export const ImageCarousel = ({
                             alt={image.alt ?? `Bilde ${imageIndex + 1}`}
                             className="w-full h-full shrink-0 object-cover"
                             draggable={false}
+                            loading={imageIndex === 0 ? "eager" : "lazy"}
                         />
                     ))}
                 </div>
@@ -203,7 +236,7 @@ export const ImageCarousel = ({
                             className="absolute left-1 top-1/2 -translate-y-1/2"
                             tooltip={{ tooltip: "Iepriekšējā bilde" }}
                             disabled={index === 0}
-                            onClick={() => goTo(index - 1)}
+                            onClick={withoutBubbling(() => goTo(index - 1))}
                             onPointerDown={stopDrag}
                         >
                             <ChevronLeft size={20} />
@@ -212,7 +245,7 @@ export const ImageCarousel = ({
                             className="absolute right-1 top-1/2 -translate-y-1/2"
                             tooltip={{ tooltip: "Nākamā bilde" }}
                             disabled={index === lastIndex}
-                            onClick={() => goTo(index + 1)}
+                            onClick={withoutBubbling(() => goTo(index + 1))}
                             onPointerDown={stopDrag}
                         >
                             <ChevronRight size={20} />
@@ -223,7 +256,7 @@ export const ImageCarousel = ({
                     </>
                 )}
 
-                {current.href && (
+                {showFullSizeLink && current.href && (
                     <a
                         href={current.href}
                         target="_blank"
@@ -237,7 +270,7 @@ export const ImageCarousel = ({
                 )}
             </div>
 
-            {images.length > 1 && (
+            {showThumbnails && images.length > 1 && (
                 <div className="flex gap-2 overflow-x-auto pb-1">
                     {images.map((image, imageIndex) => (
                         <button
@@ -249,7 +282,7 @@ export const ImageCarousel = ({
                                     ? "Galvenā bilde"
                                     : `Bilde ${imageIndex + 1}`
                             }
-                            onClick={() => goTo(imageIndex)}
+                            onClick={withoutBubbling(() => goTo(imageIndex))}
                         >
                             <img
                                 src={image.src}
@@ -275,14 +308,14 @@ export const ImageCarousel = ({
                             <ButtonCircle
                                 tooltip={{ tooltip: "Pārvietot pa kreisi" }}
                                 disabled={index === 0}
-                                onClick={() => move(-1)}
+                                onClick={withoutBubbling(() => move(-1))}
                             >
                                 <ArrowLeft size={16} />
                             </ButtonCircle>
                             <ButtonCircle
                                 tooltip={{ tooltip: "Pārvietot pa labi" }}
                                 disabled={index === lastIndex}
-                                onClick={() => move(1)}
+                                onClick={withoutBubbling(() => move(1))}
                             >
                                 <ArrowRight size={16} />
                             </ButtonCircle>
@@ -295,7 +328,7 @@ export const ImageCarousel = ({
                         <ButtonCircle
                             className="ml-auto text-(--color-error)!"
                             tooltip={{ tooltip: "Dzēst bildi" }}
-                            onClick={() => onRemove(index)}
+                            onClick={withoutBubbling(() => onRemove(index))}
                         >
                             <TrashCan size={16} />
                         </ButtonCircle>
