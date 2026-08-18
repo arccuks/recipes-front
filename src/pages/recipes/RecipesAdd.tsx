@@ -19,6 +19,7 @@ const RecipesAdd = () => {
             portion: 0,
             recipeIngredients: [],
             recipeTags: [],
+            recipeImages: [],
         });
     }, [setItem]);
 

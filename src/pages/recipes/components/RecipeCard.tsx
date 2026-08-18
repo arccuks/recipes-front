@@ -1,9 +1,10 @@
-import { Alarm, Scales } from "@carbon/icons-react";
+import { Alarm, Image, Scales } from "@carbon/icons-react";
 import { ButtonCircle } from "@components/buttons/ButtonCircle";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { routes } from "../../../constants/routes";
 import { IRecipe } from "../../../interfaces/IRecipe";
+import { NO_IMAGE_PATH, resolveImageSrc } from "../../../utils/ImagePath";
 
 export interface IRecipeCard extends IRecipe {}
 
@@ -26,7 +27,7 @@ export const RecipeCard = ({
     duration,
     recipeTags,
     name,
-    image,
+    recipeImages = [],
 }: IRecipeCard) => {
     const navigate = useNavigate();
 
@@ -47,12 +48,7 @@ export const RecipeCard = ({
         navigate(routes.recipeScale.url(id));
     };
 
-    const imagePath = () => {
-        if (image) {
-            return `${import.meta.env.VITE_API_BASE_URL}/${image}`;
-        }
-        return "/No-Image-Placeholder.svg";
-    };
+    const coverPath = resolveImageSrc(recipeImages[0]) ?? NO_IMAGE_PATH;
 
     return (
         <div
@@ -64,11 +60,17 @@ export const RecipeCard = ({
             {/* Image with gradient name overlay */}
             <div className="relative shrink-0">
                 <img
-                    src={imagePath()}
+                    src={coverPath}
                     alt={name}
                     className="w-full h-48 object-cover block"
                 />
                 <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent" />
+                {recipeImages.length > 1 && (
+                    <span className="absolute top-2 right-2 flex items-center gap-1 rounded-full bg-black/70 px-2 py-0.5 text-xs text-white">
+                        <Image size={12} />
+                        {recipeImages.length}
+                    </span>
+                )}
                 <h3 className="absolute bottom-0 left-0 right-0 px-3 pb-3 pt-6 text-white font-semibold text-sm leading-snug line-clamp-2 drop-shadow">
                     {name}
                 </h3>

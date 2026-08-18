@@ -1,4 +1,5 @@
 import { IBaseModel } from "./IBaseModel";
+import { IRecipeImage } from "./IRecipeImage";
 import { IRecipeIngredient } from "./IRecipeIngredient";
 import { IRecipeTag } from "./IRecipeTag";
 
@@ -9,6 +10,5 @@ export interface IRecipe extends IBaseModel {
     portion: number;
     recipeIngredients: IRecipeIngredient[];
     recipeTags: IRecipeTag[];
-    image?: string;
-    imageData?: string;
+    recipeImages: IRecipeImage[];
 }

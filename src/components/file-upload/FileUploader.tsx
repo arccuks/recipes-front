@@ -4,17 +4,21 @@ import { CloudUpload } from "@carbon/icons-react";
 import { Classname } from "../../utils/Classname";
 
 export interface IFileUploader {
-    handleFile: (file: File) => Promise<void>;
+    handleFiles: (files: File[]) => Promise<void>;
     releaseText?: string;
     placeholderText?: string;
     disabled?: boolean;
+    multiple?: boolean;
+    accept?: string;
 }
 
 export const FileUploader = ({
-    handleFile,
+    handleFiles,
     releaseText = "Atlaid lai augšuplādētu",
     placeholderText = "Velc un nomet failu šeit vai Spied lai izvēlētos",
     disabled,
+    multiple,
+    accept,
 }: IFileUploader) => {
     const [isDragging, setIsDragging] = useState(false);
 
@@ -39,22 +43,32 @@ export const FileUploader = ({
     const validFileSize = (file: File): boolean => {
         const MAX_SIZE_MB = 10;
         if (file.size > MAX_SIZE_MB * 1024 * 1024) {
-            toast.error(`Fails ir pārāks liels! Atļauti ${MAX_SIZE_MB}MB`);
+            toast.error(
+                `Fails "${file.name}" ir pārāks liels! Atļauti ${MAX_SIZE_MB}MB`,
+            );
             return false;
         }
 
         return true;
     };
 
-    const processFile = async (file?: File) => {
-        if (!file) {
+    const processFiles = async (fileList?: FileList | null) => {
+        const files = Array.from(fileList ?? []);
+
+        if (!files.length) {
             toast.error(`Nederīgs fails!`);
-            return false;
+            return;
         }
 
-        if (validFileSize(file)) {
-            await handleFile(file);
+        const validFiles = (multiple ? files : files.slice(0, 1)).filter(
+            validFileSize,
+        );
+
+        if (!validFiles.length) {
+            return;
         }
+
+        await handleFiles(validFiles);
     };
 
     const handleDrop = async (event: DragEvent<HTMLLabelElement>) => {
@@ -65,13 +79,18 @@ export const FileUploader = ({
         }
 
         setIsDragging(false);
-        await processFile(event.dataTransfer.files[0]);
+        await processFiles(event.dataTransfer.files);
     };
 
     const handleFileChange = async (
         event: React.ChangeEvent<HTMLInputElement>,
     ) => {
-        await processFile(event.target.files?.[0]);
+        const input = event.target;
+
+        await processFiles(input.files);
+
+        // Allows picking the very same file again after it was removed.
+        input.value = "";
     };
 
     const cn = new Classname();
@@ -104,6 +123,8 @@ export const FileUploader = ({
                 onChange={handleFileChange}
                 className="hidden"
                 disabled={disabled}
+                multiple={multiple}
+                accept={accept}
             />
             <span
                 className={`flex items-center justify-center gap-2 text-sm font-medium ${

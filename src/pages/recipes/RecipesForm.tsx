@@ -1,7 +1,5 @@
 import { ButtonFilled } from "@components/buttons/ButtonFilled";
-import { FileUploader } from "@components/file-upload/FileUploader";
 import { DefaultForm } from "@components/form/DefaultForm";
-import { ImagePreview } from "@components/image/ImagePreview";
 import { Input } from "@components/input/Input";
 import { IMultiValueOption } from "@components/selects/BaseMultiSelect";
 import RecipeIngredientSelect from "@components/selects/RecipeIngredientSelect";
@@ -13,8 +11,10 @@ import { routes } from "../../constants/routes";
 import { IIngredient } from "../../interfaces/IIngredient";
 import { IRecipe } from "../../interfaces/IRecipe";
 import { IRecipeForm } from "../../interfaces/IRecipeForm";
+import { IRecipeImage } from "../../interfaces/IRecipeImage";
 import { IRecipeIngredient } from "../../interfaces/IRecipeIngredient";
 import { ITag } from "../../interfaces/ITag";
+import { RecipeImages } from "./components/RecipeImages";
 
 const TextEditor = lazy(() => import("@components/text-editor/TextEditor"));
 
@@ -28,7 +28,6 @@ export const RecipesForm = ({
     const navigate = useNavigate();
 
     const [scale, setScale] = useState(item.portion);
-    const [imageUrl, setImageUrl] = useState<string>("");
 
     const onNameChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         setItem({ ...item, name: event.target.value });
@@ -136,30 +135,8 @@ export const RecipesForm = ({
         });
     };
 
-    const convertFileToBase64 = (file: File): Promise<string> => {
-        return new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.readAsDataURL(file);
-            reader.onload = () => resolve(reader.result as string);
-            reader.onerror = reject;
-        });
-    };
-
-    const clearImage = () => {
-        setImage();
-    };
-
-    const setImage = async (file?: File) => {
-        if (!file) {
-            setImageUrl("");
-            setItem({ ...item, image: undefined });
-
-            return;
-        }
-
-        const imageData = await convertFileToBase64(file);
-        setItem({ ...item, imageData });
-        setImageUrl(URL.createObjectURL(file));
+    const onImagesChange = (recipeImages: IRecipeImage[]) => {
+        setItem({ ...item, recipeImages });
     };
 
     const byIngredientId = (a: IRecipeIngredient, b: IRecipeIngredient) => {
@@ -193,18 +170,6 @@ export const RecipesForm = ({
         scale <= 0 || item.portion <= 0
             ? 1
             : +(scale / item.portion).toFixed(2);
-
-    const imagePath = () => {
-        if (imageUrl) {
-            return imageUrl;
-        }
-
-        if (item.image) {
-            return `${import.meta.env.VITE_API_BASE_URL}/${item.image}`;
-        }
-
-        return undefined;
-    };
 
     const openScale = (event: React.MouseEvent<HTMLButtonElement>) => {
         event.stopPropagation();
@@ -244,14 +209,11 @@ export const RecipesForm = ({
                 label="Nosaukums"
                 disabled={disabledInputs}
             />
-            <div className="flex flex-col lg:flex-row gap-4">
-                <ImagePreview
-                    onClearClick={clearImage}
-                    imagePath={imagePath()}
-                    disabled={disabledInputs}
-                />
-                <FileUploader handleFile={setImage} disabled={disabledInputs} />
-            </div>
+            <RecipeImages
+                images={item.recipeImages ?? []}
+                onChange={onImagesChange}
+                disabled={disabledInputs}
+            />
             <div className="flex flex-col sm:flex-row gap-4">
                 <Input
                     onChange={onDurationChange}
