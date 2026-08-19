@@ -2,6 +2,6 @@ export interface ILoginAttempt {
     id: number;
     ip: string;
     username: string;
-    attemptTime: number;
+    attemptTime: Date;
     success: number;
 }
