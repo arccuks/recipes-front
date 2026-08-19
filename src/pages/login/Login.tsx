@@ -10,6 +10,7 @@ import { useLoadingOverlay } from "../../hooks/overlay/LoadingOverlayContext";
 import { useApi2 } from "../../hooks/useApi2";
 import { ILoginQueryModel } from "../../interfaces/ILoginQueryModel";
 import { ILoginResponse } from "../../interfaces/ILoginResponse";
+import { getDeviceId } from "../../utils/DeviceId";
 import "./Login.css";
 
 export const Login = () => {
@@ -39,7 +40,11 @@ export const Login = () => {
         }
 
         try {
-            const response = await post({ username, password });
+            const response = await post({
+                username,
+                password,
+                deviceId: getDeviceId(),
+            });
 
             if (!response?.data) {
                 enableGlobalOverlay(false);

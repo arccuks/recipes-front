@@ -7,6 +7,7 @@ import { useApi2 } from "../hooks/useApi2";
 import { useRequestBuilder } from "../hooks/useRequestBuilder";
 import { ILoginResponse } from "../interfaces/ILoginResponse";
 import { IRefreshQueryModel } from "../interfaces/IRefreshQueryModel";
+import { getDeviceId } from "../utils/DeviceId";
 import { GenerateTime } from "../utils/GenerateTime";
 import { AuthContext } from "./AuthContext";
 
@@ -167,6 +168,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         const apiBaseUrl =
             import.meta.env.VITE_API_BASE_URL || "http://localhost:3010";
         const loginUrl = new URL(`${apiBaseUrl}/api/oauth/login`);
+        loginUrl.searchParams.set("deviceId", getDeviceId());
         if (redirectAfterLogin) {
             loginUrl.searchParams.set("redirect", redirectAfterLogin);
         }
