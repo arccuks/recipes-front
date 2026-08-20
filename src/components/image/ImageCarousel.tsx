@@ -7,7 +7,7 @@ import {
     StarFilled,
     TrashCan,
 } from "@carbon/icons-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Classname } from "../../utils/Classname";
 import { NO_IMAGE_PATH } from "../../utils/ImagePath";
 import { ButtonCircle } from "../buttons/ButtonCircle";
@@ -68,6 +68,11 @@ export const ImageCarousel = ({
                 : Math.min(current, Math.max(images.length - 1, 0)),
         );
     }, [images.length]);
+
+    const current = useMemo(() => {
+        const newIndex = Math.min(images.length - 1, index);
+        return images[newIndex] ?? images[0];
+    }, [images, index]);
 
     const goTo = (nextIndex: number) => {
         setIndex(Math.min(Math.max(nextIndex, 0), lastIndex));
@@ -182,8 +187,6 @@ export const ImageCarousel = ({
             </div>
         );
     }
-
-    const current = images[index];
 
     const thumbnailClassname = (thumbnailIndex: number) =>
         new Classname(
