@@ -69,10 +69,10 @@ export const ImageCarousel = ({
         );
     }, [images.length]);
 
-    const current = useMemo(() => {
-        const newIndex = Math.min(images.length - 1, index);
-        return images[newIndex] ?? images[0];
-    }, [images, index]);
+    const current = useMemo(
+        () => images[Math.min(images.length - 1, index)],
+        [images, index],
+    );
 
     const goTo = (nextIndex: number) => {
         setIndex(Math.min(Math.max(nextIndex, 0), lastIndex));
