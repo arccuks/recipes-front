@@ -1,0 +1,12 @@
+/* React Tooltip - tokens and styling */
+:root {
+    --color-tooltip-bg: #1a1717;
+}
+
+.react-tooltip {
+    background-color: var(--color-tooltip-bg) !important;
+}
+
+.react-tooltip .react-tooltip-arrow {
+    border-bottom-color: var(--color-tooltip-bg) !important;
+}

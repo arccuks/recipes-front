@@ -1,0 +1,7 @@
+/* Table design tokens */
+:root {
+    --color-table-row-odd: var(--color-card-bg-hover);
+    --color-table-row-even: var(--color-surface);
+    --color-table-row-hover: var(--color-input-placeholder);
+    --color-table-header-bg: var(--color-background);
+}

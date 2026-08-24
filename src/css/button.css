@@ -1,0 +1,6 @@
+/* Button design tokens */
+:root {
+    --color-button-bg: var(--color-accent); /* Blue accent */
+    --color-button-hover: var(--color-accent-hover);
+    --color-button-text: var(--color-text-primary);
+}

@@ -91,7 +91,7 @@ export const RecipeCard = ({
             </div>
 
             {/* Tags */}
-            <div className="flex flex-wrap gap-2 px-3 pt-3 pb-2 grow max-h-10 overflow-hidden">
+            <div className="flex flex-wrap gap-2 px-3 py-2 grow max-h-10 overflow-hidden">
                 {recipeTags.map((rt, index) => (
                     <span
                         key={rt.id}

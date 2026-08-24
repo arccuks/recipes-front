@@ -1,0 +1,8 @@
+/* Spinner design tokens */
+:root {
+    --spinner-size: 8rem;
+    --spinner-speed: 1s;
+    --spinner-color: var(--color-surface);
+    --spinner-color-segment: var(--color-background);
+    --spinner-color-border: var(--color-border);
+}
