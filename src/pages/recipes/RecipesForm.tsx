@@ -46,10 +46,7 @@ export const RecipesForm = ({
     };
 
     const handleSaveClick = async () => {
-        const success = await action();
-        if (success) {
-            navigate(routes.recipes.url);
-        }
+        await action();
     };
 
     const onTagChange = (newValues: MultiValue<IMultiValueOption<ITag>>) => {

@@ -1,6 +1,7 @@
 import { Layout } from "@app/layouts/Layout";
 import { ButtonFilled } from "@components/buttons/ButtonFilled";
 import { useEffect } from "react";
+import { toast } from "react-toastify";
 import { useLoadingOverlay } from "../../hooks/overlay/LoadingOverlayContext";
 
 export const Testing = () => {
@@ -9,6 +10,10 @@ export const Testing = () => {
 
     const onClick = async () => {
         setLoading(true);
+    };
+
+    const onClickSendNotification = async () => {
+        toast.success("Test notification");
     };
 
     useEffect(() => {
@@ -23,6 +28,11 @@ export const Testing = () => {
         <Layout>
             <div className="p-4">
                 <ButtonFilled onClick={onClick}>Test poga</ButtonFilled>
+            </div>
+            <div className="p-4">
+                <ButtonFilled onClick={onClickSendNotification}>
+                    Notification
+                </ButtonFilled>
             </div>
         </Layout>
     );
