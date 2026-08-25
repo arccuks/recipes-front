@@ -1,11 +1,14 @@
+import { createColumnHelper } from "@tanstack/react-table";
 import { useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { TableForm } from "@components/form/TableForm";
 import { CrudActions } from "@components/table/components/CrudActions";
 import { routes } from "../../constants/routes";
-import { useApi } from "../../hooks/useApi";
+import { useApi } from "@api";
 import { IBaseModel } from "../../interfaces/IBaseModel";
 import { ITag } from "../../interfaces/ITag";
+
+const columnHelper = createColumnHelper<ITag>();
 
 const Tags = () => {
     const navigate = useNavigate();
@@ -14,13 +17,7 @@ const Tags = () => {
     const editLink = (item: IBaseModel) =>
         `/${endpoint.toLocaleLowerCase()}/${item.id}`;
 
-    const {
-        post: get,
-        data,
-        columnHelper,
-        remove,
-        loading,
-    } = useApi<ITag, ITag>({
+    const { list, data, remove, loading } = useApi<ITag, ITag>({
         endpoint,
     });
 
@@ -45,11 +42,11 @@ const Tags = () => {
                 ),
             }),
         ];
-    }, [columnHelper, remove]);
+    }, [remove]);
 
     useEffect(() => {
-        get();
-    }, [get]);
+        list();
+    }, [list]);
 
     const handleRowClick = (item: IBaseModel) => {
         navigate(editLink(item));

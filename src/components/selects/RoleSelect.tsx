@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { SingleValue } from "react-select";
-import { useApi } from "../../hooks/useApi";
-import { IBaseModel } from "../../interfaces/IBaseModel";
+import { useRoleApi } from "@api";
 import { IRole } from "../../interfaces/IRole";
 import { BaseSelect, ISingleValueOption } from "./BaseSelect";
 
@@ -20,13 +19,11 @@ export const RoleSelect = ({
     disabled,
     filter,
 }: IRoleSelect) => {
-    const { post, data } = useApi<IRole, IBaseModel>({
-        endpoint: "role",
-    });
+    const { list, data } = useRoleApi();
 
     useEffect(() => {
-        post();
-    }, [post]);
+        list();
+    }, [list]);
 
     const toOption = (Tags: IRole[]) => {
         if (!filter) {

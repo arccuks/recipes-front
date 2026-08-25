@@ -1,8 +1,8 @@
 import { Locked, User } from "@carbon/icons-react";
 import React, { useCallback, useEffect, useState } from "react";
 import { toast } from "react-toastify";
+import { useProfileApi } from "@api";
 import { IUserProfile } from "../../interfaces/IUserProfile";
-import { useUserProfileApi } from "../../services/userProfileService";
 import { Alert } from "../alert";
 import { Modal } from "../modal/Modal";
 import { Spinner } from "../spinner";
@@ -21,7 +21,7 @@ export const UserProfileModal: React.FC<IUserProfileModal> = ({
     isOpen,
     onClose,
 }) => {
-    const { getUserProfile } = useUserProfileApi();
+    const { load } = useProfileApi();
 
     const [activeTab, setActiveTab] = useState<ProfileTab>("profile");
     const [loading, setLoading] = useState(false);
@@ -30,9 +30,9 @@ export const UserProfileModal: React.FC<IUserProfileModal> = ({
     const loadProfileData = useCallback(async () => {
         setLoading(true);
         try {
-            const response = await getUserProfile();
-            if (response?.data) {
-                setProfileData(response.data);
+            const response = await load();
+            if (response) {
+                setProfileData(response);
             } else {
                 toast.error("Neizdevās ielādēt profila datus");
             }
@@ -45,7 +45,7 @@ export const UserProfileModal: React.FC<IUserProfileModal> = ({
         } finally {
             setLoading(false);
         }
-    }, [getUserProfile]);
+    }, [load]);
 
     useEffect(() => {
         if (isOpen) {

@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { MultiValue } from "react-select";
-import { useApi } from "../../hooks/useApi";
+import { useIngredientApi } from "@api";
 import { IIngredient } from "../../interfaces/IIngredient";
 import { BaseMultiSelect, IMultiValueOption } from "./BaseMultiSelect";
 
@@ -17,13 +17,11 @@ export const IngredientSelect = ({
     ingredients,
     hideLabel,
 }: IIngredientSelect) => {
-    const { post: get, data } = useApi<IIngredient, IIngredient>({
-        endpoint: "ingredient",
-    });
+    const { list, data } = useIngredientApi();
 
     useEffect(() => {
-        get();
-    }, [get]);
+        list();
+    }, [list]);
 
     const toOption = (ingredients: IIngredient[]) => {
         return ingredients.map((ingredient) => ({

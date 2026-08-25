@@ -4,23 +4,23 @@ import {
     CheckmarkFilledError,
     Renew,
 } from "@carbon/icons-react";
+import { createColumnHelper } from "@tanstack/react-table";
 import { TableForm } from "@components/form/TableForm";
 import { TooltipWrapper } from "@components/tooltip/TooltipWrapper";
 import { useEffect, useMemo, useState } from "react";
 import { routes } from "../../constants/routes";
-import { useApi } from "../../hooks/useApi";
+import { useApi } from "@api";
 import { ILoginAttempt } from "../../interfaces/ILoginAttempt";
 import { displayDate } from "../../utils/DateUtils";
 import { getTooltipProps } from "../../utils/Tooltip";
+
+const columnHelper = createColumnHelper<ILoginAttempt>();
 
 const LoginAttempts = () => {
     const endpoint = "login-attempts";
     const [hovering, setHovering] = useState(false);
 
-    const { post, data, columnHelper, loading } = useApi<
-        ILoginAttempt,
-        ILoginAttempt
-    >({
+    const { list, data, loading } = useApi<ILoginAttempt, ILoginAttempt>({
         endpoint,
     });
 
@@ -60,11 +60,11 @@ const LoginAttempts = () => {
                 },
             }),
         ];
-    }, [columnHelper]);
+    }, []);
 
     useEffect(() => {
-        post();
-    }, [post]);
+        list();
+    }, [list]);
 
     const tooltipId = "login-attempt";
     const getTooltip = () => {
@@ -80,7 +80,7 @@ const LoginAttempts = () => {
         return (
             <>
                 <ButtonCircle
-                    onClick={() => post()}
+                    onClick={() => list()}
                     tooltip={{
                         tooltip: getTooltip(),
                         tooltipId,

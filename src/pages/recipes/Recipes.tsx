@@ -5,7 +5,7 @@ import { Card } from "@components/form/Card";
 import { Title } from "@components/header/Title";
 import { routes } from "@constants/routes";
 import { useLoadingOverlay } from "@hooks/overlay/LoadingOverlayContext";
-import { useApi } from "@hooks/useApi";
+import { useApi } from "@api";
 import { IRecipe } from "@interfaces/IRecipe";
 import { IRecipeSearchDto } from "@interfaces/IRecipeSearchDto";
 import { useEffect } from "react";
@@ -16,17 +16,17 @@ import { RecipeFilters } from "./components/RecipeFilters";
 export const Recipes = () => {
     const { enableGlobalOverlay } = useLoadingOverlay();
     const endpoint = "recipe";
-    const { post: get, data } = useApi<IRecipe, IRecipeSearchDto>({
+    const { list, data } = useApi<IRecipe, IRecipeSearchDto>({
         endpoint,
     });
 
     const navigate = useNavigate();
 
     useEffect(() => {
-        get();
+        list();
 
         enableGlobalOverlay(false);
-    }, [get, enableGlobalOverlay]);
+    }, [list, enableGlobalOverlay]);
 
     const openAdd = () => {
         navigate(routes.recipeAdd.url);
@@ -46,7 +46,7 @@ export const Recipes = () => {
                     </ButtonCircle>
                 </Card>
                 <Card className="flex" maximizeText="Meklētājs">
-                    <RecipeFilters get={get} count={data.length} />
+                    <RecipeFilters get={list} count={data.length} />
                     <div className=" items-center hidden! lg:flex! border-l border-(--color-border) pl-4">
                         <ButtonCircle
                             className="p-1!"

@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { routes } from "../../constants/routes";
-import { useApi } from "../../hooks/useApi";
+import { useApi } from "@api";
 import { IPermission } from "../../interfaces/IPermission";
 import { PermissionForm } from "./PermissionForm";
 
@@ -10,14 +10,14 @@ export interface IPermissionsEdit {
 }
 
 const PermissionEdit = () => {
-    const { item, update, setItem, post } = useApi<IPermission, IPermission>({
+    const { item, update, setItem, find } = useApi<IPermission, IPermission>({
         endpoint: "permission",
     });
     const { id } = useParams();
 
     useEffect(() => {
-        post({ id } as IPermission);
-    }, [post, id]);
+        find(id);
+    }, [find, id]);
 
     if (!item) {
         return null;

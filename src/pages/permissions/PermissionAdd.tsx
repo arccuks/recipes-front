@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { routes } from "../../constants/routes";
-import { useApi } from "../../hooks/useApi";
+import { useApi } from "@api";
 import { IPermission } from "../../interfaces/IPermission";
 import { PermissionForm } from "./PermissionForm";
 

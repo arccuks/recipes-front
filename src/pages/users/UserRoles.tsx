@@ -6,10 +6,8 @@ import { RoleSelect } from "@components/selects/RoleSelect";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
-import { IResponse, useApi } from "../../hooks/useApi";
-import { useRequestBuilder } from "../../hooks/useRequestBuilder";
+import { useUserApi } from "@api";
 import { IRole } from "../../interfaces/IRole";
-import { IUser } from "../../interfaces/IUser";
 
 export interface IUserRoleAssign {
     userId: string;
@@ -18,67 +16,34 @@ export interface IUserRoleAssign {
 
 export const UserRoles = () => {
     const { id } = useParams();
-    const { post, isErrorResponse } = useRequestBuilder();
     const [role, setRole] = useState<IRole | undefined>(undefined);
 
-    const { item, post: getUser } = useApi<IUser, IUser>({
-        endpoint: `user/${id}`,
-    });
+    const { item, find, assignRole, removeRole } = useUserApi();
 
     const handleUserRoleAdd = async () => {
         if (!id || !role?.name) {
             return;
         }
 
-        const userRole = {
-            userId: id,
-            roleId: role.id,
-        };
+        const result = await assignRole(id, role.id);
+        if (!result) return;
 
-        const result = await post<IResponse>({
-            body: JSON.stringify(userRole),
-            url: `user-role/assign`,
-        });
-
-        if (!result) {
-            toast.error("Notika neparedzēta kļūda!");
-            return;
-        }
-
-        if (isErrorResponse(result)) {
-            toast.error(result.message);
-            return;
-        }
-
-        getUser();
+        find(id);
         toast.success(result.message);
         setRole(undefined);
     };
 
     const handleUserRoleDelete = async (userRole: IRole) => {
-        userRole.id = userRole.userRoleId!;
-        const result = await post<IResponse>({
-            body: JSON.stringify(userRole),
-            url: `user-role/remove`,
-        });
+        const result = await removeRole(userRole);
+        if (!result) return;
 
-        if (!result) {
-            toast.error("Notika neparedzēta kļūda!");
-            return;
-        }
-
-        if (isErrorResponse(result)) {
-            toast.error(result.message);
-            return;
-        }
-
-        getUser();
+        find(id);
         toast.success(result.message);
     };
 
     useEffect(() => {
-        getUser();
-    }, [getUser]);
+        find(id);
+    }, [find, id]);
 
     return (
         <DefaultForm>

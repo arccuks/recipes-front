@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { SingleValue } from "react-select";
-import { useApi } from "../../hooks/useApi";
-import { IBaseModel } from "../../interfaces/IBaseModel";
+import { useApi } from "@api";
 import { IPermission } from "../../interfaces/IPermission";
 import { BaseSelect, ISingleValueOption } from "./BaseSelect";
 
@@ -20,13 +19,13 @@ export const PermissionSelect = ({
     disabled,
     filter,
 }: IPermissionSelect) => {
-    const { post, data } = useApi<IPermission, IBaseModel>({
+    const { list, data } = useApi<IPermission>({
         endpoint: "permission",
     });
 
     useEffect(() => {
-        post();
-    }, [post]);
+        list();
+    }, [list]);
 
     const toOption = (Tags: IPermission[]) => {
         if (!filter) {

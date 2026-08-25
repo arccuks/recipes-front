@@ -1,4 +1,5 @@
 import { DevicesApps, Password, TreeView } from "@carbon/icons-react";
+import { createColumnHelper } from "@tanstack/react-table";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -8,11 +9,12 @@ import { ButtonFilled } from "@components/buttons/ButtonFilled";
 import { TableForm } from "@components/form/TableForm";
 import { CrudActions } from "@components/table/components/CrudActions";
 import { routes } from "../../constants/routes";
-import { IResponse, useApi } from "../../hooks/useApi";
-import { useRequestBuilder } from "../../hooks/useRequestBuilder";
+import { useUserApi } from "@api";
 import { IBaseModel } from "../../interfaces/IBaseModel";
 import { IUser } from "../../interfaces/IUser";
 import { UserPasswordChangeModal } from "./UserPasswordChangeModal";
+
+const columnHelper = createColumnHelper<IUser>();
 
 const Users = () => {
     const endpoint = "user";
@@ -20,37 +22,15 @@ const Users = () => {
         `/${endpoint.toLocaleLowerCase()}/${item.id}`;
 
     const navigate = useNavigate();
-    const { post, isErrorResponse } = useRequestBuilder();
 
-    const {
-        post: get,
-        data,
-        columnHelper,
-        remove,
-        setData,
-        loading,
-    } = useApi<IUser, IUser>({
-        endpoint,
-    });
+    const { list, data, remove, setData, loading, unblock } = useUserApi();
 
-    const unblock = useCallback(
+    const handleUnblock = useCallback(
         async (e: React.MouseEvent, user: IUser) => {
             e.stopPropagation();
 
-            const response = await post<IResponse>({
-                body: JSON.stringify(user),
-                url: "auth/unblock",
-            });
-
-            if (!response) {
-                toast.error("Atbloķēšanas pieprasījums neizdevās!");
-                return;
-            }
-
-            if (isErrorResponse(response)) {
-                toast.error(response.message);
-                return;
-            }
+            const response = await unblock(user);
+            if (!response) return;
 
             setData((prevData) =>
                 prevData.map((u) =>
@@ -59,7 +39,7 @@ const Users = () => {
             );
             toast.success(response.message);
         },
-        [post, isErrorResponse, setData],
+        [unblock, setData],
     );
 
     const [passwordModalUser, setPasswordModalUser] = useState<IUser | null>(
@@ -91,7 +71,9 @@ const Users = () => {
                     }
 
                     return (
-                        <ButtonFilled onClick={(e) => unblock(e, row.original)}>
+                        <ButtonFilled
+                            onClick={(e) => handleUnblock(e, row.original)}
+                        >
                             Atbloķēt
                         </ButtonFilled>
                     );
@@ -150,15 +132,15 @@ const Users = () => {
                 ),
             }),
         ];
-    }, [columnHelper, remove, navigate, unblock]);
+    }, [remove, navigate, handleUnblock]);
 
     const handleRowClick = (item: IBaseModel) => {
         navigate(editLink(item));
     };
 
     useEffect(() => {
-        get();
-    }, [get]);
+        list();
+    }, [list]);
 
     return (
         <>

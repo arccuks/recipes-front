@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { routes } from "../../constants/routes";
-import { useApi } from "../../hooks/useApi";
+import { useApi } from "@api";
 import { ITag } from "../../interfaces/ITag";
 import { TagForm } from "./TagForm";
 
@@ -10,19 +10,14 @@ export interface ITagsEdit {
 }
 
 const TagEdit = () => {
-    const {
-        item,
-        update,
-        setItem,
-        post: get,
-    } = useApi<ITag, ITag>({
+    const { item, update, setItem, find } = useApi<ITag, ITag>({
         endpoint: "tag",
     });
     const { id } = useParams();
 
     useEffect(() => {
-        get({ id } as ITag);
-    }, [get, id]);
+        find(id);
+    }, [find, id]);
 
     if (!item) {
         return null;

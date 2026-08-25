@@ -6,18 +6,13 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext";
 import { routes } from "../../constants/routes";
+import { useAuthApi } from "@api";
 import { useLoadingOverlay } from "../../hooks/overlay/LoadingOverlayContext";
-import { useApi2 } from "../../hooks/useApi2";
-import { ILoginQueryModel } from "../../interfaces/ILoginQueryModel";
-import { ILoginResponse } from "../../interfaces/ILoginResponse";
 import { getDeviceId } from "../../utils/DeviceId";
 import "./Login.css";
 
 export const Login = () => {
-    const endpoint = "auth/login";
-    const { post } = useApi2<ILoginQueryModel, ILoginResponse>({
-        endpoint,
-    });
+    const { login: requestLogin } = useAuthApi();
 
     const { enableGlobalOverlay } = useLoadingOverlay();
 
@@ -40,18 +35,18 @@ export const Login = () => {
         }
 
         try {
-            const response = await post({
+            const response = await requestLogin({
                 username,
                 password,
                 deviceId: getDeviceId(),
             });
 
-            if (!response?.data) {
+            if (!response) {
                 enableGlobalOverlay(false);
                 return;
             }
 
-            login(response.data);
+            login(response);
             navigate(routes.recipes.url);
         } catch {
             enableGlobalOverlay(false);

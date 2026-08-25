@@ -6,11 +6,8 @@ import { PermissionSelect } from "@components/selects/PermissionSelect";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
-import { IResponse, useApi } from "../../hooks/useApi";
-import { useRequestBuilder } from "../../hooks/useRequestBuilder";
-import { IBaseModel } from "../../interfaces/IBaseModel";
+import { useRoleApi } from "@api";
 import { IPermission } from "../../interfaces/IPermission";
-import { IRole } from "../../interfaces/IRole";
 
 export const RolePermissions = () => {
     const { id } = useParams();
@@ -18,66 +15,32 @@ export const RolePermissions = () => {
         undefined,
     );
 
-    const { item, post: getRole } = useApi<IRole, IBaseModel>({
-        endpoint: `role/${id}`,
-    });
+    const { item, find, assignPermission, removePermission } = useRoleApi();
 
-    const { post, isErrorResponse } = useRequestBuilder();
-
-    const handleUserRoleAdd = async () => {
+    const handleRolePermissionAdd = async () => {
         if (!id || !permission?.id) {
             return;
         }
 
-        const userRole = {
-            roleId: Number(id),
-            permissionId: permission.id,
-        };
+        const result = await assignPermission(Number(id), permission.id);
+        if (!result) return;
 
-        const result = await post<IResponse>({
-            body: JSON.stringify(userRole),
-            url: `role-permission/assign`,
-        });
-
-        if (!result) {
-            toast.error("Notika neparedzēta kļūda!");
-            return;
-        }
-
-        if (isErrorResponse(result)) {
-            toast.error(result.message);
-            return;
-        }
-
-        getRole();
+        find(id);
         toast.success(result.message);
         setPermission(undefined);
     };
 
     const handleRolePermissionDelete = async (permission: IPermission) => {
-        permission.id = permission.rolePermissionId!;
-        const result = await post<IResponse>({
-            body: JSON.stringify(permission),
-            url: `role-permission/remove`,
-        });
+        const result = await removePermission(permission);
+        if (!result) return;
 
-        if (!result) {
-            toast.error("Notika neparedzēta kļūda!");
-            return;
-        }
-
-        if (isErrorResponse(result)) {
-            toast.error(result.message);
-            return;
-        }
-
-        getRole();
+        find(id);
         toast.success(result.message);
     };
 
     useEffect(() => {
-        getRole();
-    }, [getRole]);
+        find(id);
+    }, [find, id]);
 
     return (
         <DefaultForm>
@@ -120,7 +83,7 @@ export const RolePermissions = () => {
                 />
                 <span className="mt-auto">
                     <ButtonFilled
-                        onClick={handleUserRoleAdd}
+                        onClick={handleRolePermissionAdd}
                         disabled={!permission}
                     >
                         Pievienot

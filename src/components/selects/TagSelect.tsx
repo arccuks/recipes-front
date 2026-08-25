@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { MultiValue } from "react-select";
-import { useApi } from "../../hooks/useApi";
+import { useApi } from "@api";
 import { ITag } from "../../interfaces/ITag";
 import { BaseMultiSelect, IMultiValueOption } from "./BaseMultiSelect";
 
@@ -17,11 +17,11 @@ export const TagSelect = ({
     hideLabel,
     disabled,
 }: ITagSelect) => {
-    const { post: get, data } = useApi<ITag, ITag>({ endpoint: "tag" });
+    const { list, data } = useApi<ITag, ITag>({ endpoint: "tag" });
 
     useEffect(() => {
-        get();
-    }, [get]);
+        list();
+    }, [list]);
 
     const toOption = (Tags: ITag[]) => {
         return Tags.map((Tag) => ({

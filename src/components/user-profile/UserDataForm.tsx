@@ -1,11 +1,11 @@
 import { Save } from "@carbon/icons-react";
 import React, { useEffect, useState } from "react";
 import { toast } from "react-toastify";
+import { useProfileApi } from "@api";
 import {
     IUpdateProfileRequest,
     IUserProfile,
 } from "../../interfaces/IUserProfile";
-import { useUserProfileApi } from "../../services/userProfileService";
 import { Badge } from "../badge/Badge";
 import { ButtonFilled } from "../buttons/ButtonFilled";
 import { Card } from "../form/Card";
@@ -28,7 +28,7 @@ export const UserDataForm: React.FC<IUserDataForm> = ({
     profileData,
     onProfileUpdated,
 }) => {
-    const { updateUserProfile } = useUserProfileApi();
+    const { save } = useProfileApi();
     const [loading, setLoading] = useState(false);
     const [profileForm, setProfileForm] = useState<ProfileFormData>({
         name: "",
@@ -65,9 +65,9 @@ export const UserDataForm: React.FC<IUserDataForm> = ({
 
         setLoading(true);
         try {
-            const response = await updateUserProfile(updates);
-            if (response?.data?.user) {
-                onProfileUpdated?.(response.data.user);
+            const response = await save(updates);
+            if (response?.user) {
+                onProfileUpdated?.(response.user);
                 toast.success("Profils veiksmīgi atjaunināts!");
             } else {
                 toast.error("Neizdevās atjaunināt profilu");

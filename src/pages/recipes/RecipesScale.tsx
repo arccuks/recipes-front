@@ -1,24 +1,19 @@
 import { useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { routes } from "../../constants/routes";
-import { useApi } from "../../hooks/useApi";
+import { useApi } from "@api";
 import { IRecipe } from "../../interfaces/IRecipe";
 import { RecipesForm } from "./RecipesForm";
 
 const RecipesScale = () => {
-    const {
-        item,
-        update,
-        setItem,
-        post: get,
-    } = useApi<IRecipe, IRecipe>({
+    const { item, update, setItem, find } = useApi<IRecipe, IRecipe>({
         endpoint: "recipe",
     });
     const { id } = useParams();
 
     useEffect(() => {
-        get({ id } as IRecipe);
-    }, [get, id]);
+        find(id);
+    }, [find, id]);
 
     if (!item) {
         return null;

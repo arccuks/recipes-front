@@ -1,10 +1,11 @@
+import { createColumnHelper } from "@tanstack/react-table";
 import { useEffect, useMemo } from "react";
 import { useParams } from "react-router-dom";
 import { ButtonGoBack } from "@components/buttons/ButtonGoBack";
 import { TableForm } from "@components/form/TableForm";
 import { CrudActions } from "@components/table/components/CrudActions";
 import { routes } from "../../constants/routes";
-import { useApi } from "../../hooks/useApi";
+import { useApi } from "@api";
 import { displayDate } from "../../utils/DateUtils";
 
 export interface IUserDeviceInfo {
@@ -14,18 +15,17 @@ export interface IUserDeviceInfo {
     device: string;
 }
 
+const columnHelper = createColumnHelper<IUserDeviceInfo>();
+
 export const UserDevices = () => {
     const { id } = useParams();
 
     const endpoint = `user-devices/${id}`;
 
-    const {
-        data,
-        post: getUserDeviceInfo,
-        remove,
-        columnHelper,
-        loading,
-    } = useApi<IUserDeviceInfo, IUserDeviceInfo>({
+    const { data, list, remove, loading } = useApi<
+        IUserDeviceInfo,
+        IUserDeviceInfo
+    >({
         endpoint,
     });
 
@@ -55,11 +55,11 @@ export const UserDevices = () => {
                 ),
             }),
         ];
-    }, [columnHelper, endpoint, remove]);
+    }, [endpoint, remove]);
 
     useEffect(() => {
-        getUserDeviceInfo();
-    }, [getUserDeviceInfo]);
+        list();
+    }, [list, endpoint]);
 
     return (
         <TableForm<IUserDeviceInfo>

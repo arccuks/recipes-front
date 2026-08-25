@@ -1,81 +1,96 @@
-# Shared control styling: buttons + inputs
+# Unify `useApi` + `useApi2` into one extensible API layer
 
-Goal: buttons, inputs, selects, text editor and sliders agree on the concerns they
-share (radius, height, border, focus, disabled, motion) instead of each defining
-its own. Direction chosen: **inputs are the baseline** (2.375rem / 0.375rem radius)
-because selects, text editor and slider already follow those values -- only buttons
-move, so the visual delta stays small.
+Goal: one hook for every call. Plain CRUD works with zero config, custom endpoints
+are added by subclassing instead of by dropping down to raw `fetch`/`useRequestBuilder`.
+
+```ts
+const tag = useApi<ITag, ITag>({ endpoint: "tag" });   // list/find/create/update/remove
+tag.update(item);
+
+class TagApi extends ApiClient<ITag, ITag> {           // custom endpoints
+    activate = (active: boolean) => this.post("activate", { active });
+}
+const useTagApi = () => useApi({ endpoint: "tag", client: TagApi });
+```
 
 ## Layering
 
-theme tokens (index.css) -> control.css -> button.css / input.css -> components
+`ApiClient` (transport + CRUD + toasts) <- `useApi` (React state + token refresh) <- resource clients
 
 ## Tasks
 
-- [x] Create `src/css/control.css` with the shared control tokens
-- [x] Re-point `src/css/input.css` at the control tokens (keep the `--input-*` names
-      as the public interface so selects/editor/slider keep working)
-- [x] Re-point `src/css/button.css` at the control tokens
-- [x] `index.css`: import control.css, fix `--color-text-disabled` (was near-black
-      `#1f1f1f` on dark surfaces), route the global control transition through the token
-- [x] `ButtonBase.tsx`: radius, height scale, focus ring and disabled treatment from tokens
-- [x] `Input.tsx`: radius + disabled border from tokens (drop hardcoded `border-gray-300`)
-- [x] `Input.css`: fix `--input--input-font-size` typo, transition from token
-- [x] Verify: `npm run build`, `npm run lint`, token-usage audit
+- [x] `src/api/ApiClient.ts` - base class: url building, auth header, error extraction,
+      success toasts, `get/post/put/delete` transport verbs, `list/find/create/update/remove` CRUD
+- [x] `src/api/useApi.ts` - hook: one stable client instance per component, `ensureFreshToken`
+      on **every** request (old `create`/`update`/`remove` skipped it and sent stale tokens)
+- [x] `src/api/clients/` - `AuthApi`, `ProfileApi`, `UserApi`, `RoleApi`
+- [x] `@api` path alias (tsconfig.app.json + vite.config.ts)
+- [x] Migrate all `useApi` call sites (`post` -> `list`/`find`)
+- [x] Migrate all `useApi2` call sites; delete `src/services/userProfileService.ts`
+- [x] Delete `src/hooks/useApi.ts` and `src/hooks/useApi2.ts`
+- [x] `npm run type-check` + `npm run lint` clean
+- [x] Update CLAUDE.md API layer section
 
 ## Review
 
-See bottom of file.
+**Who owns the state.** The first cut mirrored `data`/`item`/`loading` in `useState` and assigned
+them onto the client during render. `react-hooks/immutability` (the compiler-aware rules in
+eslint-plugin-react-hooks v7) rejects that, and rightly - a `useState` value is immutable.
+The client now *is* the store: it owns those fields, mutates them only inside its own async
+methods, and the component subscribes with `useSyncExternalStore(subscribe, getVersion)`.
+Nothing is mutated during render, there is no duplicated state, and a method can never read a
+stale closure of its own data.
 
----
+**Fixes carried in.**
 
-## Review
+- Token refresh now runs for `create`/`update`/`remove` too. The old `makeRequest` read
+  `localStorage` directly and never called `ensureFreshToken`, so any write on an expired token
+  was simply lost.
+- `loading` is ref counted, so the debounced recipe search cannot have one finished request
+  clear the spinner of another still in flight.
+- `remove` filters `data` with a functional update instead of the render-time `data` closure.
+- A read that returns a single object no longer leaves `data` as a non-array.
+- Error text is capped at 300 chars, so an HTML error page cannot become the toast.
 
-### New layer
+**Behaviour changes to know about.**
 
-`src/css/control.css` holds what every interactive control shares: radius, a 5-step
-height scale, border colour, one focus ring, the disabled palette, transition and
-elevation. `button.css` and `input.css` now only hold what is specific to them and
-alias the rest. The `--input-*` names were kept as the public interface so selects,
-text editor, slider, table and file uploader needed no changes.
+- List URLs lost their trailing slash (`/api/tag/` -> `/api/tag`). Both forms already reached the
+  same routes (`useApi2` used the un-slashed form against the same server).
+- `DELETE` no longer carries a body. The old one sent the *selected* item, not the row being
+  deleted - almost always `undefined` in the table pages.
+- `useApi2`s `{ data, message }` wrapper is gone; transport verbs return the payload or
+  `undefined`, and the error toast has already been shown.
 
-### Behaviour changes (deliberate)
+**Follow-up: decomposition (same session).** Two of the four splits proposed in review:
 
-| | before | after |
-|---|---|---|
-| Button radius | `rounded-lg` 0.5rem | `--control-radius` 0.375rem (matches inputs/selects) |
-| Button height `md` | `min-h-10` 2.5rem | `--control-height` 2.375rem (matches `--input-height`) |
-| Button focus | `ring-2` + `ring-offset-2`, colour per variant | shared `--control-focus-ring` box-shadow, no offset |
-| Input focus colour | `rgba(45,156,219,.3)` = #2D9CDB | `--color-accent` #3b82f6 at 30% |
-| Button disabled | `opacity-50` + surface-alt/secondary/border | same tokens, no `opacity-50` -> identical to a disabled input |
-| Input disabled bg | `rgba(207,207,207,.6)` light grey on a dark theme | `--control-disabled-bg` (surface-alt) |
-| Input disabled border | hardcoded `border-gray-300` | `--input-color-border-disabled` (was a 0-use token) |
-| `--color-text-disabled` | `#1f1f1f` near-black on dark surfaces | `--color-text-secondary` |
-| Input font-size | broken `var(--input--input-font-size)` -> inherited 16px | `--input-font-size` 0.8125rem, matching selects |
-| `--input-border-color` | #2d2d2d (1 use, diverged) | `--control-border-color` #404040 like every other control |
+- `columnHelper` off the client and into the seven table pages as a module constant. It is a
+  typed identity function, not per-instance state, and the API layer no longer imports
+  `@tanstack/react-table` at all.
+- `ApiClient` (transport, `loading`, subscribe) split from `CrudClient` (`data`/`item` + the five
+  CRUD calls). This fixed a real hole, not just tidiness: `AuthApi` and `ProfileApi` inherited the
+  full CRUD surface, so `useAuthApi().remove()` type-checked and would have fired
+  `DELETE /api/auth`. Both now extend the lean base and those calls are compile errors -
+  verified with a throwaway negative type test.
 
-`--color-text-disabled` is read by FileUploader, RecipeIngredientSelect and
-TextEditor too, so disabled text is now readable in all of them.
+- `TokenProvider` extracted: storage, JWT expiry and the refresh handshake left the transport
+  layer. `IApiConfig` now takes `getToken`, and the clients no longer touch `localStorage`.
+- Reporting injected: `onError` / `onSuccess` in the config, wired to `toast` only in `useApi`,
+  and the Latvian copy moved to `src/constants/ApiMessages.ts`. `src/api/` now contains no UI
+  copy and no react-toastify import outside the hook.
 
-Removed `--input-color-border-raw` (only ever referenced by itself).
+- `useRequestBuilder` deleted. It was down to one consumer making one call, and the FormData
+  support it existed for was dead - nothing in the app sends FormData. That call became
+  `IngredientApi.add`, which returns the created row so the select can pick it immediately.
+  It also fixed a latent bug there: the old code did `data.push(ingredient)`, mutating state
+  in place without notifying anyone; it now goes through `setData`.
 
-### Gotcha worth remembering
+Still open from that review: extracting the store (not worth it until something needs caching or
+cancellation), and the `joinResource` helper for the `user-role` / `role-permission` duplication.
+Two ad hoc `fetch` calls also remain - `useIngredientPrices` and `OAuthProcessor` - both of which
+swallow errors on purpose and would need `silent: true` to move over.
 
-The first cut gave the `danger` variant `[--control-focus-ring-color:var(--color-error)]`
-to recolour its ring. That does nothing: `--control-focus-ring` is composed at `:root`,
-so `var(--control-focus-ring-color)` is substituted there and the *already-resolved*
-string is what inherits. Overriding the colour further down is too late. Dropped it -
-every control now shares one accent ring. To recolour per element, the `box-shadow`
-composition has to be declared on that element.
-
-### Verification
-
-- `npm run build`, `npm run lint`, `npm run type-check` all clean.
-- Built bundle inspected: all 5 `min-h-[var(--control-height-*)]` utilities emitted,
-  `rounded-[var(--control-radius)]` -> `border-radius`, and
-  `focus-visible:shadow-[var(--control-focus-ring)]` compiles to a real `box-shadow`
-  (not a shadow *colour*). lightningcss also emitted an `@supports` fallback for the
-  `color-mix()` ring.
-- Token audit: no new dangling `var()` refs. Pre-existing ones left alone:
-  `--color-primary`, `--color-danger` (undefined), and the four `--color-table-*`
-  tokens in `css/table.css` which nothing reads.
+**Verified.** `tsc -b` clean, `eslint --max-warnings 0` clean, `vite build` clean, dev server
+boots and serves transformed modules. 33 behaviour assertions against a stubbed `fetch` cover URL
+building, every verb, state sync, subscriber notification, error extraction, anonymous requests
+and the stale-token refresh. Not verified against a live backend - no local API was running and
+the deployed one was left alone.

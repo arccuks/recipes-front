@@ -1,15 +1,13 @@
 import { useEffect } from "react";
 import { routes } from "../../constants/routes";
-import { useApi } from "../../hooks/useApi";
+import { useUserApi } from "@api";
 import { IUser } from "../../interfaces/IUser";
 import { UserForm } from "./UserForm";
 
 export interface IUsersAdd {}
 
 const UsersAdd = () => {
-    const { item, create, setItem } = useApi<IUser, IUser>({
-        endpoint: "user",
-    });
+    const { item, create, setItem } = useUserApi();
 
     useEffect(() => {
         setItem({

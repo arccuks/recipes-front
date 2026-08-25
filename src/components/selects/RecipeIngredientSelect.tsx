@@ -9,9 +9,8 @@ import {
 } from "react";
 import { MultiValue } from "react-select";
 import { toast } from "react-toastify";
-import { useApi } from "../../hooks/useApi";
+import { useIngredientApi } from "@api";
 import { useIngredientPrices } from "../../hooks/useIngredientPrices";
-import { useRequestBuilder } from "../../hooks/useRequestBuilder";
 import { IIngredient } from "../../interfaces/IIngredient";
 import {
     IPriceComparison,
@@ -77,16 +76,13 @@ const RecipeIngredientSelect = ({
     const [showPrices, setShowPrices] = useState(defaultShowPrices);
     const [expandedIds, setExpandedIds] = useState<Set<number>>(new Set());
     const [ownedIds, setOwnedIds] = useState<Set<number>>(new Set());
-    const { post, isErrorResponse } = useRequestBuilder();
-    const { post: get, data } = useApi<IIngredient, IIngredient>({
-        endpoint: "ingredient",
-    });
+    const { list, data, setData, add } = useIngredientApi();
     const { priceData, loadingIds, fetchPrice } = useIngredientPrices();
     const requestedRef = useRef<Set<number>>(new Set());
 
     useEffect(() => {
-        get();
-    }, [get]);
+        list();
+    }, [list]);
 
     useEffect(() => {
         recipeIngredients.forEach((ri) => {
@@ -120,26 +116,13 @@ const RecipeIngredientSelect = ({
             return;
         }
 
-        const newIngredient = {
-            name: input,
-        };
-
-        const ingredient = await post<IIngredient>({
-            url: "ingredient/create",
-            body: JSON.stringify(newIngredient),
-        });
-        if (isErrorResponse(ingredient)) {
-            toast.error(ingredient.message);
-            return;
-        }
-        if (!ingredient) {
-            toast.error("Neparedzēta kļūda ātri pievienojot sastāvdaļu!");
-            return;
-        }
+        const ingredient = await add(input);
+        // The client has already reported whatever went wrong.
+        if (!ingredient) return;
 
         toast.success(`Veiksmīgi pievienota sastāvdaļa - "${input}"`);
 
-        data.push(ingredient);
+        setData([...data, ingredient]);
         onIngredientChange([...toOption(values), ...toOption([ingredient])]);
         setInput("");
     };

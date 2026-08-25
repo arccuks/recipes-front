@@ -1,14 +1,17 @@
 import { TreeView } from "@carbon/icons-react";
+import { createColumnHelper } from "@tanstack/react-table";
 import { useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { ButtonCrudAction } from "@components/buttons/ButtonCrudAction";
 import { TableForm } from "@components/form/TableForm";
 import { CrudActions } from "@components/table/components/CrudActions";
 import { routes } from "../../constants/routes";
-import { useApi } from "../../hooks/useApi";
+import { useRoleApi } from "@api";
 import { IBaseModel } from "../../interfaces/IBaseModel";
 import { IRole } from "../../interfaces/IRole";
 import { PermissionList } from "./components/PermissionList";
+
+const columnHelper = createColumnHelper<IRole>();
 
 const Roles = () => {
     const endpoint = "role";
@@ -16,15 +19,7 @@ const Roles = () => {
     const editLink = (item: IBaseModel) =>
         `/${endpoint.toLocaleLowerCase()}/${item.id}`;
 
-    const {
-        post: get,
-        data,
-        columnHelper,
-        remove,
-        loading,
-    } = useApi<IRole, IRole>({
-        endpoint,
-    });
+    const { list, data, remove, loading } = useRoleApi();
 
     const columns = useMemo(() => {
         return [
@@ -62,11 +57,11 @@ const Roles = () => {
                 ),
             }),
         ];
-    }, [columnHelper, navigate, remove]);
+    }, [navigate, remove]);
 
     useEffect(() => {
-        get();
-    }, [get]);
+        list();
+    }, [list]);
 
     const handleRowClick = (item: IBaseModel) => {
         navigate(editLink(item));

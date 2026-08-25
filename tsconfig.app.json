@@ -27,6 +27,8 @@
         "baseUrl": ".",
         "paths": {
             "@/*": ["src/*"],
+            "@api": ["src/api"],
+            "@api/*": ["src/api/*"],
             "@app/*": ["src/app/*"],
             "@components/*": ["src/components/*"],
             "@hooks/*": ["src/hooks/*"],

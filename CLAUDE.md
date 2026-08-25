@@ -20,19 +20,54 @@ This is a React 19 recipe management frontend using TypeScript, Vite, and Tailwi
 
 **Authentication Flow**: JWT-based with automatic token refresh. `AuthProvider` wraps the app and provides auth context. Tokens are stored in localStorage. The `PrivateRoute` component handles route protection with optional role-based access via `protectionRole` prop.
 
-**API Layer**: Two hooks for API calls:
+**API Layer**: `src/api/` holds every JSON call, in layers:
 
-- `useApi2` - Generic typed API hook with automatic token refresh via `ensureFreshToken`
-- `useRequestBuilder` - Lower-level request builder supporting FormData uploads
+- `ApiClient` - transport for one endpoint root: URL building, `Authorization` header, error
+  extraction, `loading`, `get/post/put/delete`. Resources with no records (`AuthApi`,
+  `ProfileApi`) extend this one.
+- `CrudClient extends ApiClient` - adds `data` / `item` and the five CRUD calls. Reads are
+  POST based, which is this API's convention.
+- `TokenProvider` - storage, JWT expiry and the `ensureFreshToken` handshake, so the clients
+  never see a token. Every request goes through it unless marked `anonymous`.
 
-Both hooks use `VITE_API_BASE_URL` environment variable and prepend `/api/` to endpoints.
+The clients are UI-free: user-facing copy lives in `src/constants/ApiMessages.ts` and delivery is
+injected as `onError` / `onSuccess`. `useApi` is the only place that wires those to `toast`.
+
+`useApi` binds one client instance to a component. The client owns its state and the component
+subscribes via `useSyncExternalStore`, so method identities stay stable and can be used as effect
+dependencies.
+
+```ts
+const tag = useApi<ITag, ITag>({ endpoint: "tag" });   // a CrudClient
+// list(query) find(id) create(item) update(item) remove(item)
+// get/post/put/delete(path, body)                     - ad hoc endpoints
+```
+
+Resources with extra endpoints get a client in `src/api/clients/` (`AuthApi`, `ProfileApi`,
+`UserApi`, `RoleApi`). Subclass methods must be **arrow properties** so they survive destructuring;
+a path starting with `/` escapes the endpoint root (`/auth/unblock` -> `/api/auth/unblock`).
+
+```ts
+export class TagApi extends CrudClient<ITag, ITag> {
+    activate = (active: boolean) => this.post<ITag>("activate", { active });
+}
+export const useTagApi = () => useApi({ endpoint: "tag", client: TagApi });
+```
+
+Table pages declare their own column helper as a module constant - it is a typed identity
+function, not state: `const columnHelper = createColumnHelper<ITag>();`
+
+Endpoints use `VITE_API_BASE_URL` and prepend `/api/`. Two ad hoc `fetch` calls remain outside
+this layer: `useIngredientPrices` and `OAuthProcessor`, both with deliberately silent errors.
 
 **Global Loading Overlay**: `LoadingOverlayProvider` + `LoadingOverlayContext` provide a global loading state that pages can toggle via `enableGlobalOverlay`.
 
-**Path Alias**: Use `@/` to import from `src/` directory.
+**Path Alias**: Use `@/` to import from `src/` directory. Also `@api`, `@app/`, `@components/`,
+`@hooks/`, `@constants/`, `@interfaces/` (declared in both `tsconfig.app.json` and `vite.config.ts`).
 
 ### Directory Structure
 
+- `src/api/` - API client base class, `useApi` hook, and per-resource clients
 - `src/app/` - App shell: layouts, navigation, footer
 - `src/pages/` - Feature pages organized by domain (recipes, users, roles, etc.)
 - `src/components/` - Reusable UI components (buttons, forms, selects, table)

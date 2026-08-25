@@ -3,10 +3,8 @@ import { ReactNode, useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { REFRESH_TOKEN_KEY, TOKEN_KEY } from "../constants/Keys";
 import { routes } from "../constants/routes";
-import { useApi2 } from "../hooks/useApi2";
-import { useRequestBuilder } from "../hooks/useRequestBuilder";
+import { useAuthApi } from "@api";
 import { ILoginResponse } from "../interfaces/ILoginResponse";
-import { IRefreshQueryModel } from "../interfaces/IRefreshQueryModel";
 import { getDeviceId } from "../utils/DeviceId";
 import { GenerateTime } from "../utils/GenerateTime";
 import { AuthContext } from "./AuthContext";
@@ -23,11 +21,7 @@ export interface IToken {
 }
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-    const { post: post2 } = useRequestBuilder();
-
-    const { post } = useApi2<IRefreshQueryModel, ILoginResponse>({
-        endpoint: "auth/refresh",
-    });
+    const { refresh, logout: endSession } = useAuthApi();
 
     const [isAuthenticated, setIsAuthenticated] = useState(
         () => !!localStorage.getItem(TOKEN_KEY),
@@ -118,26 +112,21 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     );
 
     const logout = useCallback(() => {
-        post2({
-            url: "auth/logout",
-            body: JSON.stringify({
-                refreshToken: localStorage.getItem(REFRESH_TOKEN_KEY),
-            }),
-        });
+        endSession(localStorage.getItem(REFRESH_TOKEN_KEY));
 
         navigate(routes.login.url);
         clearData();
-    }, [navigate, post2, clearData]);
+    }, [navigate, endSession, clearData]);
 
     const refreshAuthToken = useCallback(async () => {
         const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY);
         if (!refreshToken) throw new Error("Missing refresh token");
 
-        const response = await post({ refreshToken });
-        if (!response?.data?.token) throw new Error("Failed to refresh token");
+        const response = await refresh(refreshToken);
+        if (!response?.token) throw new Error("Failed to refresh token");
 
-        updateTokens(response.data);
-    }, [post, updateTokens]);
+        updateTokens(response);
+    }, [refresh, updateTokens]);
 
     const checkTokenExpiration = useCallback(async () => {
         const token = localStorage.getItem(TOKEN_KEY);

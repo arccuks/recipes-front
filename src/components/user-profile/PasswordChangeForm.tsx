@@ -1,7 +1,7 @@
 import { Locked } from "@carbon/icons-react";
 import React, { useState } from "react";
 import { toast } from "react-toastify";
-import { useUserProfileApi } from "../../services/userProfileService";
+import { useProfileApi } from "@api";
 import { Alert } from "../alert";
 import { ButtonFilled } from "../buttons/ButtonFilled";
 import { Card } from "../form/Card";
@@ -21,7 +21,7 @@ export interface IPasswordChangeForm {
 export const PasswordChangeForm: React.FC<IPasswordChangeForm> = ({
     oauthProvider,
 }) => {
-    const { changePassword } = useUserProfileApi();
+    const { changePassword } = useProfileApi();
     const [loading, setLoading] = useState(false);
     const [passwordForm, setPasswordForm] = useState<PasswordFormData>({
         currentPassword: "",
@@ -43,7 +43,7 @@ export const PasswordChangeForm: React.FC<IPasswordChangeForm> = ({
         setLoading(true);
         try {
             const response = await changePassword(passwordForm);
-            if (response?.data) {
+            if (response) {
                 setPasswordForm({
                     currentPassword: "",
                     newPassword: "",

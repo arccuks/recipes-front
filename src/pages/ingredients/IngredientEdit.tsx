@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { routes } from "../../constants/routes";
-import { useApi } from "../../hooks/useApi";
+import { useApi } from "@api";
 import { IIngredient } from "../../interfaces/IIngredient";
 import { IngredientForm } from "./IngredientForm";
 
@@ -10,19 +10,14 @@ export interface IIngredientsEdit {
 }
 
 const IngredientEdit = () => {
-    const {
-        item,
-        update,
-        setItem,
-        post: get,
-    } = useApi<IIngredient, IIngredient>({
+    const { item, update, setItem, find } = useApi<IIngredient, IIngredient>({
         endpoint: "ingredient",
     });
     const { id } = useParams();
 
     useEffect(() => {
-        get({ id } as IIngredient);
-    }, [get, id]);
+        find(id);
+    }, [find, id]);
 
     if (!item) {
         return null;

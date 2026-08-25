@@ -5,9 +5,8 @@ import { Input } from "@components/input/Input";
 import { Modal } from "@components/modal/Modal";
 import { useCallback, useState } from "react";
 import { toast } from "react-toastify";
-import { IResponse } from "../../hooks/useApi";
+import { useUserApi } from "@api";
 import { usePasswordGenerator } from "../../hooks/usePasswordGenerator";
-import { useRequestBuilder } from "../../hooks/useRequestBuilder";
 import { IUser } from "../../interfaces/IUser";
 
 export interface IUserPasswordChangeModal {
@@ -19,7 +18,7 @@ export const UserPasswordChangeModal = ({
     user,
     onClose,
 }: IUserPasswordChangeModal) => {
-    const { put, isErrorResponse } = useRequestBuilder();
+    const { changePassword } = useUserApi();
     const { generatePassword } = usePasswordGenerator();
 
     const [newPassword, setNewPassword] = useState("");
@@ -39,24 +38,12 @@ export const UserPasswordChangeModal = ({
     const handlePasswordChange = useCallback(async () => {
         if (!user) return;
 
-        const response = await put<IResponse>({
-            body: JSON.stringify({ password: newPassword }),
-            url: `user/${user.id}/password`,
-        });
-
-        if (!response) {
-            toast.error("Paroles maiņas pieprasījums neizdevās!");
-            return;
-        }
-
-        if (isErrorResponse(response)) {
-            toast.error(response.message);
-            return;
-        }
+        const response = await changePassword(user, newPassword);
+        if (!response) return;
 
         toast.success(response.message);
         handleClose();
-    }, [user, put, newPassword, isErrorResponse, handleClose]);
+    }, [user, changePassword, newPassword, handleClose]);
 
     return (
         <Modal isOpen={!!user} onClose={handleClose} title="Mainīt paroli">
