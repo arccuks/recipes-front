@@ -32,7 +32,7 @@ const App = () => {
                         {adminRoutes.map(toRoute)}
                     </Route>
                 </Routes>
-                <ToastContainer />
+                <ToastContainer theme="dark" />
                 <TooltipWrapper />
                 <LoadingOverlay />
             </AuthProvider>
