@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 /* Component design tokens and styling */
+@import "./css/control.css";
 @import "./css/button.css";
 @import "./css/input.css";
 @import "./css/spinner.css";
@@ -23,7 +24,7 @@
     --color-error: #ef4444; /* Modern red for errors */
     --color-success: #10b981; /* Modern green for success */
     --color-warning: #f59e0b; /* Modern amber for warnings */
-    --color-text-disabled: var(--color-card-bg-hover);
+    --color-text-disabled: var(--color-text-secondary);
 
     --shadow-card: rgba(0, 0, 0, 0.5); /* Deeper shadows for better depth */
     --shadow-elevated: rgba(0, 0, 0, 0.7); /* For modals, dropdowns */
@@ -76,5 +77,5 @@ button,
 input,
 select,
 textarea {
-    transition: all 0.2s ease-in-out;
+    transition: var(--control-transition);
 }

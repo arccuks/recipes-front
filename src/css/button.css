@@ -1,4 +1,5 @@
-/* Button design tokens */
+/* Button design tokens - shape, focus, height and disabled come from control.css
+   (see ButtonBase.tsx); what stays here is the button's own colouring. */
 :root {
     --color-button-bg: var(--color-accent); /* Blue accent */
     --color-button-hover: var(--color-accent-hover);

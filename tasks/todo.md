@@ -1,118 +1,81 @@
-# Send a per-install `deviceId` on login
+# Shared control styling: buttons + inputs
 
-## Context
+Goal: buttons, inputs, selects, text editor and sliders agree on the concerns they
+share (radius, height, border, focus, disabled, motion) instead of each defining
+its own. Direction chosen: **inputs are the baseline** (2.375rem / 0.375rem radius)
+because selects, text editor and slider already follow those values -- only buttons
+move, so the visual delta stays small.
 
-The backend (uncommitted work in `D:\Work\Git\Arccuks\recipes-backend`) added client-supplied device
-identity to refresh-token sessions. Both backend phases are already done there; this is the client half.
+## Layering
 
-### Why it exists
+theme tokens (index.css) -> control.css -> button.css / input.css -> components
 
-The backend used to key a refresh-token row on `(userId, deviceInfo)`, where `deviceInfo` is
-`"Windows 10 - Chrome"` - browser version stripped, and Windows 11 still reports `NT 10.0`. So every
-Chrome-on-Windows session of one user collapsed into a single row holding a single hash: PC B logging in
-silently invalidated PC A, and PC A's next `POST /api/auth/refresh` got a `403` and logged the user out.
+## Tasks
 
-Backend phase 1 made issuance always insert a new row, which stops the collision. Phase 2 added a nullable
-`UserRefreshTokens.deviceId` so a returning device can *reuse its own* row instead of stacking a new one on
-every login. Without a client sending `deviceId`, sessions still work - they just accumulate one row per
-login until the per-device cap (default 5) trims the oldest.
-
-### API contract we must satisfy
-
-- `POST /api/auth/login` - optional `deviceId` in the JSON body
-- `GET /api/oauth/login?deviceId=` - carried through the express session to the OAuth callback
-- Validated server-side by `readDeviceId`: must be a canonical uuid, lowercased, else **ignored with a
-  warning** - a malformed id never fails the login, it just behaves like a legacy session
-- `POST /api/auth/refresh` and `POST /api/auth/logout` take **no** `deviceId` - both resolve the row by
-  refresh-token hash
-
-### Client rule
-
-One uuid per **install**, persisted - not per login, and never server-generated (a server-minted id would
-be new on every call, which is strictly worse than sending nothing).
-
-## Plan
-
-- [x] `src/constants/Keys.ts` - add `DEVICE_ID_KEY`
-- [x] `src/utils/DeviceId.ts` (new) - `getDeviceId()`: read from `localStorage`, generate + persist when
-      absent or malformed
-- [x] `src/interfaces/ILoginQueryModel.ts` - add `deviceId: string`
-- [x] `src/pages/login/Login.tsx` - send `deviceId` in the login body
-- [x] `src/auth/AuthProvider.tsx` - `startOAuthFlow` appends `?deviceId=`
-- [x] Verify `logout()` does not clear the device id (identity is per install, not per session)
-- [x] Verify: `npm run type-check`, `npm run lint`, `npm run build`, live login against the backend
+- [x] Create `src/css/control.css` with the shared control tokens
+- [x] Re-point `src/css/input.css` at the control tokens (keep the `--input-*` names
+      as the public interface so selects/editor/slider keep working)
+- [x] Re-point `src/css/button.css` at the control tokens
+- [x] `index.css`: import control.css, fix `--color-text-disabled` (was near-black
+      `#1f1f1f` on dark surfaces), route the global control transition through the token
+- [x] `ButtonBase.tsx`: radius, height scale, focus ring and disabled treatment from tokens
+- [x] `Input.tsx`: radius + disabled border from tokens (drop hardcoded `border-gray-300`)
+- [x] `Input.css`: fix `--input--input-font-size` typo, transition from token
+- [x] Verify: `npm run build`, `npm run lint`, token-usage audit
 
 ## Review
 
-### What changed
+See bottom of file.
 
-- `src/utils/DeviceId.ts` (new) - `getDeviceId()`. Reads `localStorage`, mints and persists a v4 uuid when
-  absent **or malformed**, so a corrupted value is repaired rather than sent and silently ignored.
-- `src/constants/Keys.ts` - `DEVICE_ID_KEY = "device-id"`.
-- `src/interfaces/ILoginQueryModel.ts` - `deviceId: string`.
-- `src/pages/login/Login.tsx` - `post({ username, password, deviceId: getDeviceId() })`.
-- `src/auth/AuthProvider.tsx` - `startOAuthFlow` sets `?deviceId=` before `?redirect=`.
+---
 
-Five files, ~50 lines. No change to `refreshAuthToken` or `logout`: the backend resolves both by
-refresh-token hash, so sending a device id there would be dead weight.
+## Review
 
-### Decisions made while implementing
+### New layer
 
-- **`crypto.randomUUID` has a fallback.** It is exposed only in secure contexts, so on a plain-http LAN
-  origin it is `undefined` and would throw at login - the one code path a user cannot work around. The
-  fallback shapes a v4 out of `crypto.getRandomValues`, which plain http *does* expose, so entropy is
-  unchanged. Today's origins (localhost, `https://api.receptes.nextbytes.dev`) are both secure; this costs
-  ~12 lines and removes a hard failure mode from the login screen.
-- **The id is validated on read, not just on write.** A hand-edited or half-written `localStorage` value
-  would otherwise be sent forever and ignored by the backend on every login - the session would silently
-  behave as legacy with nothing to indicate why. Re-minting on a bad read makes that self-healing.
-- **`logout()` deliberately leaves the device id in place.** It is install identity, not session identity.
-  `clearData()` only removes `TOKEN_KEY` and `REFRESH_TOKEN_KEY`, so this already held - it is now covered
-  by a check so a future edit to `clearData` cannot regress it silently.
-- **`getDeviceId()` is called at the click, not at module load**, so no id is minted for a visitor who
-  never attempts a login.
-- **`UserDevices.tsx` was left alone.** The backend now returns `deviceId` per row, which would allow
-  marking "this device" in the list, but that is a display feature outside this task's scope.
+`src/css/control.css` holds what every interactive control shares: radius, a 5-step
+height scale, border colour, one focus ring, the disabled palette, transition and
+elevation. `button.css` and `input.css` now only hold what is specific to them and
+alias the rest. The `--input-*` names were kept as the public interface so selects,
+text editor, slider, table and file uploader needed no changes.
+
+### Behaviour changes (deliberate)
+
+| | before | after |
+|---|---|---|
+| Button radius | `rounded-lg` 0.5rem | `--control-radius` 0.375rem (matches inputs/selects) |
+| Button height `md` | `min-h-10` 2.5rem | `--control-height` 2.375rem (matches `--input-height`) |
+| Button focus | `ring-2` + `ring-offset-2`, colour per variant | shared `--control-focus-ring` box-shadow, no offset |
+| Input focus colour | `rgba(45,156,219,.3)` = #2D9CDB | `--color-accent` #3b82f6 at 30% |
+| Button disabled | `opacity-50` + surface-alt/secondary/border | same tokens, no `opacity-50` -> identical to a disabled input |
+| Input disabled bg | `rgba(207,207,207,.6)` light grey on a dark theme | `--control-disabled-bg` (surface-alt) |
+| Input disabled border | hardcoded `border-gray-300` | `--input-color-border-disabled` (was a 0-use token) |
+| `--color-text-disabled` | `#1f1f1f` near-black on dark surfaces | `--color-text-secondary` |
+| Input font-size | broken `var(--input--input-font-size)` -> inherited 16px | `--input-font-size` 0.8125rem, matching selects |
+| `--input-border-color` | #2d2d2d (1 use, diverged) | `--control-border-color` #404040 like every other control |
+
+`--color-text-disabled` is read by FileUploader, RecipeIngredientSelect and
+TextEditor too, so disabled text is now readable in all of them.
+
+Removed `--input-color-border-raw` (only ever referenced by itself).
+
+### Gotcha worth remembering
+
+The first cut gave the `danger` variant `[--control-focus-ring-color:var(--color-error)]`
+to recolour its ring. That does nothing: `--control-focus-ring` is composed at `:root`,
+so `var(--control-focus-ring-color)` is substituted there and the *already-resolved*
+string is what inherits. Overriding the colour further down is too late. Dropped it -
+every control now shares one accent ring. To recolour per element, the `box-shadow`
+composition has to be declared on that element.
 
 ### Verification
 
-`npm run type-check` clean, `eslint` clean on all five files, `npm run build` succeeds.
-
-`getDeviceId()` was transpiled and exercised in node against a `localStorage` shim and against
-`readDeviceId`'s **verbatim** backend regex - **20 checks, all passing**: a fresh id is accepted by the
-backend unchanged and is a well-formed v4; it persists under `device-id`; it is stable across calls and
-across a logout; eight malformed stored values (`""`, `"   "`, `"not-a-uuid"`, `"ABC"`, `"null"`,
-`"undefined"`, a truncated uuid, `"<script>"`) are each replaced with a valid id; a fresh install differs;
-the no-`randomUUID` fallback is equally valid and yields 500 distinct ids; and the value survives both the
-oauth query-string and the login JSON-body round trip.
-
-Wire-level path confirmed by reading `useApi2`: `post` serialises the whole item as the request body
-(`options.body = JSON.stringify(item)`), so `deviceId` arrives as `req.body.deviceId`; only `HttpMethod.Get`
-goes through `constructUrl`'s query-param branch.
-
-### Not verified: no live end-to-end run
-
-**The backend currently does not compile or boot**, so no real login was exercised. This is unrelated to
-`deviceId` - an in-flight model/service-layering refactor (see `tasks/todo-model-service-layering.md` there)
-has replaced `userModel`, `authHelperService` and `loginAttemptModel` without updating their callers:
-
-```
-authRoutes.ts(9,5):     no exported member named 'incUserLoginAttempt'
-authRoutes.ts(20,5):    no exported member 'isBlocked'
-userRoutes.ts(12,5):    no exported member 'updateUserPassword'
-oauthService.ts(5,5):   no exported member named 'createOAuthUser'
-```
-
-Nine `tsc` errors; `nodemon` crashes at import. That refactor was **not** touched to unblock this - it is
-someone else's uncommitted work. Once it compiles, the live check is: log in on two browsers sharing one
-User-Agent and confirm `UserRefreshTokens` holds one row per `deviceId`, then re-login on one and confirm
-its row is reused (`deviceId` unchanged, new hash) rather than a third row appearing.
-
-### Notes for the user
-
-- Existing logged-in users keep working. Their current row has `deviceId = NULL` and stays that way until
-  their next login, which mints an id and inserts an identified row.
-- Deploy order does not matter. The backend ignores an unknown `deviceId` field, and the frontend sending
-  one against an older backend is harmless.
-- No new env var and no frontend config change.
-- A stale/duplicated `deviceId` cannot cross accounts - the backend scopes every lookup by `userId`.
+- `npm run build`, `npm run lint`, `npm run type-check` all clean.
+- Built bundle inspected: all 5 `min-h-[var(--control-height-*)]` utilities emitted,
+  `rounded-[var(--control-radius)]` -> `border-radius`, and
+  `focus-visible:shadow-[var(--control-focus-ring)]` compiles to a real `box-shadow`
+  (not a shadow *colour*). lightningcss also emitted an `@supports` fallback for the
+  `color-mix()` ring.
+- Token audit: no new dangling `var()` refs. Pre-existing ones left alone:
+  `--color-primary`, `--color-danger` (undefined), and the four `--color-table-*`
+  tokens in `css/table.css` which nothing reads.

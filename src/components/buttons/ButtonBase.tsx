@@ -30,37 +30,31 @@ const getVariantStyles = (variant: ButtonVariant): string => {
             bg-[var(--color-button-bg)] text-[var(--color-button-text)] border border-[var(--color-button-bg)]
             hover:bg-[var(--color-button-hover)] hover:border-[var(--color-button-hover)]
             active:bg-[var(--color-button-hover)] active:scale-95
-            focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] focus-visible:ring-offset-2
         `,
         secondary: `
             bg-[var(--color-surface-alt)] text-[var(--color-text-primary)] border border-[var(--color-border)]
             hover:bg-[var(--color-card-bg-hover)] hover:border-[var(--color-text-secondary)]
             active:bg-[var(--color-card-bg-hover)] active:scale-95
-            focus-visible:ring-2 focus-visible:ring-[var(--color-text-secondary)] focus-visible:ring-offset-2
         `,
         outline: `
             bg-transparent text-[var(--color-accent)] border border-[var(--color-accent)]
             hover:bg-[var(--color-accent)] hover:text-[var(--color-button-text)]
             active:bg-[var(--color-accent)] active:scale-95
-            focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] focus-visible:ring-offset-2
         `,
         ghost: `
             bg-transparent text-[var(--color-text-primary)] border border-transparent
             hover:bg-[var(--color-surface-alt)] hover:text-[var(--color-text-primary)]
             active:bg-[var(--color-surface-alt)] active:scale-95
-            focus-visible:ring-2 focus-visible:ring-[var(--color-border)] focus-visible:ring-offset-2
         `,
         danger: `
             bg-[var(--color-error)] text-white border border-[var(--color-error)]
             hover:bg-red-600 hover:border-red-600
             active:bg-red-600 active:scale-95
-            focus-visible:ring-2 focus-visible:ring-[var(--color-error)] focus-visible:ring-offset-2
         `,
         dark: `
             bg-[var(--color-surface)] text-[var(--color-text-primary)] border border-[var(--color-border)]
             hover:bg-[var(--color-surface-elevated)] hover:border-[var(--color-text-secondary)]
             active:bg-[var(--color-surface-elevated)] active:scale-95
-            focus-visible:ring-2 focus-visible:ring-[var(--color-border)] focus-visible:ring-offset-2
         `,
     };
     return variants[variant];
@@ -68,11 +62,11 @@ const getVariantStyles = (variant: ButtonVariant): string => {
 
 const getSizeStyles = (size: ButtonSize): string => {
     const sizes = {
-        xs: "px-2 py-1 text-xs min-h-6",
-        sm: "px-3 py-1.5 text-sm min-h-8",
-        md: "px-4 py-2 text-sm min-h-10",
-        lg: "px-6 py-3 text-base min-h-12",
-        xl: "px-8 py-4 text-lg min-h-14",
+        xs: "px-2 py-1 text-xs min-h-[var(--control-height-xs)]",
+        sm: "px-3 py-1.5 text-sm min-h-[var(--control-height-sm)]",
+        md: "px-4 py-2 text-sm min-h-[var(--control-height)]",
+        lg: "px-6 py-3 text-base min-h-[var(--control-height-lg)]",
+        xl: "px-8 py-4 text-lg min-h-[var(--control-height-xl)]",
     };
     return sizes[size];
 };
@@ -121,9 +115,10 @@ export const ButtonBase = ({
 
     const cn = [
         // Base styles
-        `inline-flex items-center justify-center gap-2 font-medium rounded-lg
+        `inline-flex items-center justify-center gap-2 font-medium rounded-[var(--control-radius)]
          transition-all duration-200 ease-in-out outline-none focus:outline-none cursor-pointer
-         select-none touch-manipulation`,
+         select-none touch-manipulation
+         focus-visible:shadow-[var(--control-focus-ring)]`,
 
         // Variant styles
         getVariantStyles(variant),
@@ -140,9 +135,9 @@ export const ButtonBase = ({
         // Disabled styles
         disabled || loading
             ? `
-            opacity-50 cursor-not-allowed hover:cursor-not-allowed
-            !bg-[var(--color-surface-alt)] !text-[var(--color-text-secondary)]
-            !border-[var(--color-border)]
+            cursor-not-allowed hover:cursor-not-allowed
+            !bg-[var(--control-disabled-bg)] !text-[var(--control-disabled-text)]
+            !border-[var(--control-disabled-border)]
         `
             : "",
     ]
