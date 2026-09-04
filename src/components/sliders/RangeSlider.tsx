@@ -93,7 +93,7 @@ export const RangeSlider = ({
     return (
         <div className="range-slider-wrapper">
             <Label label={label} />
-            <div className="range-slider mx-2 lg:mx-0">
+            <div className="range-slider mx-2">
                 <div
                     ref={sliderRef}
                     onClick={handleClick}

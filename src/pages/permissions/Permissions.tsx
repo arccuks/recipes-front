@@ -1,4 +1,4 @@
-import { createColumnHelper } from "@tanstack/react-table";
+import { createTableColumnHelper } from "@components/table/tableFeatures";
 import { useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { TableForm } from "@components/form/TableForm";
@@ -8,7 +8,7 @@ import { useApi } from "@api";
 import { IBaseModel } from "../../interfaces/IBaseModel.ts";
 import { IPermission } from "../../interfaces/IPermission.ts";
 
-const columnHelper = createColumnHelper<IPermission>();
+const columnHelper = createTableColumnHelper<IPermission>();
 
 const Permissions = () => {
     const navigate = useNavigate();

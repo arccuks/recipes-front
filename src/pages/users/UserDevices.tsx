@@ -1,4 +1,4 @@
-import { createColumnHelper } from "@tanstack/react-table";
+import { createTableColumnHelper } from "@components/table/tableFeatures";
 import { useEffect, useMemo } from "react";
 import { useParams } from "react-router-dom";
 import { ButtonGoBack } from "@components/buttons/ButtonGoBack";
@@ -15,7 +15,7 @@ export interface IUserDeviceInfo {
     device: string;
 }
 
-const columnHelper = createColumnHelper<IUserDeviceInfo>();
+const columnHelper = createTableColumnHelper<IUserDeviceInfo>();
 
 export const UserDevices = () => {
     const { id } = useParams();

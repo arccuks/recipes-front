@@ -1,4 +1,4 @@
-import { createColumnHelper } from "@tanstack/react-table";
+import { createTableColumnHelper } from "@components/table/tableFeatures";
 import { useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { TableForm } from "@components/form/TableForm";
@@ -8,7 +8,7 @@ import { useApi } from "@api";
 import { IBaseModel } from "../../interfaces/IBaseModel";
 import { ITag } from "../../interfaces/ITag";
 
-const columnHelper = createColumnHelper<ITag>();
+const columnHelper = createTableColumnHelper<ITag>();
 
 const Tags = () => {
     const navigate = useNavigate();

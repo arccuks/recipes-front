@@ -1,5 +1,5 @@
 import { DevicesApps, Password, TreeView } from "@carbon/icons-react";
-import { createColumnHelper } from "@tanstack/react-table";
+import { createTableColumnHelper } from "@components/table/tableFeatures";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -14,7 +14,7 @@ import { IBaseModel } from "../../interfaces/IBaseModel";
 import { IUser } from "../../interfaces/IUser";
 import { UserPasswordChangeModal } from "./UserPasswordChangeModal";
 
-const columnHelper = createColumnHelper<IUser>();
+const columnHelper = createTableColumnHelper<IUser>();
 
 const Users = () => {
     const endpoint = "user";

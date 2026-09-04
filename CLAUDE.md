@@ -55,7 +55,9 @@ export const useTagApi = () => useApi({ endpoint: "tag", client: TagApi });
 ```
 
 Table pages declare their own column helper as a module constant - it is a typed identity
-function, not state: `const columnHelper = createColumnHelper<ITag>();`
+function, not state: `const columnHelper = createTableColumnHelper<ITag>();`
+(from `@components/table/tableFeatures`, which pre-binds the app's TanStack Table v9
+feature set - v9 requires features to be declared explicitly per table).
 
 Endpoints use `VITE_API_BASE_URL` and prepend `/api/`. Two ad hoc `fetch` calls remain outside
 this layer: `useIngredientPrices` and `OAuthProcessor`, both with deliberately silent errors.
@@ -79,7 +81,9 @@ this layer: `useIngredientPrices` and `OAuthProcessor`, both with deliberately s
 ### Component Conventions
 
 - Forms follow Add/Edit/Form pattern (e.g., `RecipesAdd.tsx`, `RecipesEdit.tsx`, `RecipesForm.tsx`)
-- Table component uses TanStack Table v8 with built-in pagination
+- Table component uses TanStack Table v9 with built-in pagination. Its feature set
+  (filtering, sorting, pagination, visibility, sizing) lives in
+  `src/components/table/tableFeatures.ts` and is shared by every table page.
 - Select components wrap react-select with consistent styling
 - Icons from `@carbon/icons-react`
 

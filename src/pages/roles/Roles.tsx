@@ -1,5 +1,5 @@
 import { TreeView } from "@carbon/icons-react";
-import { createColumnHelper } from "@tanstack/react-table";
+import { createTableColumnHelper } from "@components/table/tableFeatures";
 import { useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { ButtonCrudAction } from "@components/buttons/ButtonCrudAction";
@@ -11,7 +11,7 @@ import { IBaseModel } from "../../interfaces/IBaseModel";
 import { IRole } from "../../interfaces/IRole";
 import { PermissionList } from "./components/PermissionList";
 
-const columnHelper = createColumnHelper<IRole>();
+const columnHelper = createTableColumnHelper<IRole>();
 
 const Roles = () => {
     const endpoint = "role";

@@ -1,4 +1,5 @@
 import { ReactNode } from "react";
+import { type RowData } from "@tanstack/react-table";
 import { Layout } from "@app/layouts/Layout";
 import { IRoute } from "../../constants/routes";
 import { ButtonWithRoute } from "../buttons/ButtonWithRoute";
@@ -7,7 +8,7 @@ import { Spinner } from "../spinner";
 import { ITable, Table } from "../table/Table";
 import { Card } from "./Card";
 
-export interface ITableForm<T>
+export interface ITableForm<T extends RowData>
     extends ITable<T>, React.HtmlHTMLAttributes<HTMLDivElement> {
     titleRoute: IRoute;
     addRoute?: IRoute;
@@ -15,7 +16,7 @@ export interface ITableForm<T>
     loading?: boolean;
 }
 
-export const TableForm = <T,>({
+export const TableForm = <T extends RowData,>({
     titleRoute,
     addRoute,
     data,

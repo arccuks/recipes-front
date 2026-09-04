@@ -4,7 +4,7 @@ import {
     CheckmarkFilledError,
     Renew,
 } from "@carbon/icons-react";
-import { createColumnHelper } from "@tanstack/react-table";
+import { createTableColumnHelper } from "@components/table/tableFeatures";
 import { TableForm } from "@components/form/TableForm";
 import { TooltipWrapper } from "@components/tooltip/TooltipWrapper";
 import { useEffect, useMemo, useState } from "react";
@@ -14,7 +14,7 @@ import { ILoginAttempt } from "../../interfaces/ILoginAttempt";
 import { displayDate } from "../../utils/DateUtils";
 import { getTooltipProps } from "../../utils/Tooltip";
 
-const columnHelper = createColumnHelper<ILoginAttempt>();
+const columnHelper = createTableColumnHelper<ILoginAttempt>();
 
 const LoginAttempts = () => {
     const endpoint = "login-attempts";

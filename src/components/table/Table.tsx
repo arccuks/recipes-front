@@ -1,38 +1,33 @@
 import {
     type ColumnFiltersState,
-    ColumnDef,
+    type RowData,
     flexRender,
-    getCoreRowModel,
-    getFilteredRowModel,
-    getPaginationRowModel,
-    getSortedRowModel,
-    useReactTable,
+    useTable,
 } from "@tanstack/react-table";
 import { useState } from "react";
 import { ButtonOutlined } from "../buttons/ButtonOutlined";
 import { Input } from "../input/Input";
 import { BaseSelect } from "../selects/BaseSelect";
+import { tableFeatures, type TableColumnDef } from "./tableFeatures";
 import "./Table.css";
 
-export interface ITable<T> {
+export interface ITable<T extends RowData> {
     data: T[];
-    // biome-ignore lint/suspicious/noExplicitAny: TanStack Table columnHelper returns mixed value types
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    columns: ColumnDef<T, any>[];
+    columns: TableColumnDef<T>[];
     onRowClick?: (rowData: T) => void;
 }
 
-export const Table = <T,>({ data, columns, onRowClick }: ITable<T>) => {
+export const Table = <T extends RowData,>({
+    data,
+    columns,
+    onRowClick,
+}: ITable<T>) => {
     const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
 
-    // eslint-disable-next-line react-hooks/incompatible-library
-    const table = useReactTable({
+    const table = useTable({
+        features: tableFeatures,
         columns,
         data,
-        getCoreRowModel: getCoreRowModel(),
-        getFilteredRowModel: getFilteredRowModel(),
-        getPaginationRowModel: getPaginationRowModel(),
-        getSortedRowModel: getSortedRowModel(),
         onColumnFiltersChange: setColumnFilters,
         state: {
             columnFilters,
@@ -159,7 +154,7 @@ export const Table = <T,>({ data, columns, onRowClick }: ITable<T>) => {
                     <span className=" ">
                         Lapa{" "}
                         <strong>
-                            {table.getState().pagination.pageIndex + 1} no{" "}
+                            {table.state.pagination.pageIndex + 1} no{" "}
                             {table.getPageCount()}
                         </strong>
                     </span>
@@ -168,7 +163,7 @@ export const Table = <T,>({ data, columns, onRowClick }: ITable<T>) => {
                         <Input
                             type="number"
                             defaultValue={
-                                table.getState().pagination.pageIndex + 1
+                                table.state.pagination.pageIndex + 1
                             }
                             onBlur={(e) => {
                                 const value = Number(e.target.value);
@@ -216,7 +211,7 @@ export const Table = <T,>({ data, columns, onRowClick }: ITable<T>) => {
                     <span className="hidden lg:block">
                         Lapa{" "}
                         <strong>
-                            {table.getState().pagination.pageIndex + 1} no{" "}
+                            {table.state.pagination.pageIndex + 1} no{" "}
                             {table.getPageCount()}
                         </strong>
                     </span>
@@ -232,7 +227,7 @@ export const Table = <T,>({ data, columns, onRowClick }: ITable<T>) => {
                         <Input
                             type="number"
                             defaultValue={
-                                table.getState().pagination.pageIndex + 1
+                                table.state.pagination.pageIndex + 1
                             }
                             onBlur={(e) => {
                                 const value = Number(e.target.value);
@@ -270,12 +265,8 @@ export const Table = <T,>({ data, columns, onRowClick }: ITable<T>) => {
                     <span className="hidden lg:block">
                         <BaseSelect
                             value={{
-                                label: table
-                                    .getState()
-                                    .pagination.pageSize.toString(),
-                                value: table
-                                    .getState()
-                                    .pagination.pageSize.toString(),
+                                label: table.state.pagination.pageSize.toString(),
+                                value: table.state.pagination.pageSize.toString(),
                             }}
                             onChange={(option) => {
                                 table.setPageSize(Number(option?.value));
