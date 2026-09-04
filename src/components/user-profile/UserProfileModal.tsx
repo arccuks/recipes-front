@@ -1,5 +1,5 @@
 import { Locked, User } from "@carbon/icons-react";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import { useProfileApi } from "@api";
 import { IUserProfile } from "../../interfaces/IUserProfile";
@@ -24,37 +24,53 @@ export const UserProfileModal: React.FC<IUserProfileModal> = ({
     const { load } = useProfileApi();
 
     const [activeTab, setActiveTab] = useState<ProfileTab>("profile");
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(true);
     const [profileData, setProfileData] = useState<IUserProfile | null>(null);
 
-    const loadProfileData = useCallback(async () => {
-        setLoading(true);
-        try {
-            const response = await load();
-            if (response) {
-                setProfileData(response);
-            } else {
-                toast.error("Neizdevās ielādēt profila datus");
-            }
-        } catch (error) {
-            toast.error(
-                error instanceof Error
-                    ? error.message
-                    : "Neizdevās ielādēt profila datus",
-            );
-        } finally {
-            setLoading(false);
-        }
-    }, [load]);
-
     useEffect(() => {
-        if (isOpen) {
-            loadProfileData();
+        if (!isOpen) {
+            return;
         }
-    }, [isOpen, loadProfileData]);
+
+        let cancelled = false;
+
+        const loadProfileData = async () => {
+            try {
+                const response = await load();
+                if (cancelled) {
+                    return;
+                }
+                if (response) {
+                    setProfileData(response);
+                } else {
+                    toast.error("Neizdevās ielādēt profila datus");
+                }
+            } catch (error) {
+                if (cancelled) {
+                    return;
+                }
+                toast.error(
+                    error instanceof Error
+                        ? error.message
+                        : "Neizdevās ielādēt profila datus",
+                );
+            } finally {
+                if (!cancelled) {
+                    setLoading(false);
+                }
+            }
+        };
+
+        void loadProfileData();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [isOpen, load]);
 
     const handleModalClose = () => {
         setActiveTab("profile");
+        setLoading(true);
         onClose();
     };
 

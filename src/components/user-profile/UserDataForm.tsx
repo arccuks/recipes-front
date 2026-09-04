@@ -1,5 +1,5 @@
 import { Save } from "@carbon/icons-react";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { toast } from "react-toastify";
 import { useProfileApi } from "@api";
 import {
@@ -19,6 +19,12 @@ interface ProfileFormData {
     email: string;
 }
 
+const toFormData = (profile: IUserProfile): ProfileFormData => ({
+    name: profile.name,
+    surname: profile.surname,
+    email: profile.email,
+});
+
 export interface IUserDataForm {
     profileData: IUserProfile;
     onProfileUpdated?: (user: IUserProfile) => void;
@@ -30,19 +36,16 @@ export const UserDataForm: React.FC<IUserDataForm> = ({
 }) => {
     const { save } = useProfileApi();
     const [loading, setLoading] = useState(false);
-    const [profileForm, setProfileForm] = useState<ProfileFormData>({
-        name: "",
-        surname: "",
-        email: "",
-    });
+    const [profileForm, setProfileForm] = useState<ProfileFormData>(() =>
+        toFormData(profileData),
+    );
+    const [syncedProfile, setSyncedProfile] = useState(profileData);
 
-    useEffect(() => {
-        setProfileForm({
-            name: profileData.name,
-            surname: profileData.surname,
-            email: profileData.email,
-        });
-    }, [profileData]);
+    // Reset the draft whenever a fresh profile arrives from the server.
+    if (syncedProfile !== profileData) {
+        setSyncedProfile(profileData);
+        setProfileForm(toFormData(profileData));
+    }
 
     const handleProfileUpdate = async () => {
         const hasChanges =

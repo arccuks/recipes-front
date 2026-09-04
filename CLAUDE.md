@@ -12,6 +12,25 @@ npm run type-check   # TypeScript type checking without emit
 npm run preview      # Preview production build locally
 ```
 
+### TypeScript 6 and 7 side by side
+
+`tsc` is TypeScript 7 - the native compiler - and is what `build` and `type-check` run.
+TypeScript 7 ships no JS compiler API, and typescript-eslint refuses to load against it
+([#10940](https://github.com/typescript-eslint/typescript-eslint/issues/10940)), so the
+`typescript` specifier is aliased to the 6.0 compatibility package that still exports that
+API. Hence two devDependencies, per the [official layout](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#running-side-by-side-with-typescript-6.0):
+
+- `@typescript/native: npm:typescript@^7.0.2` - provides `tsc`
+- `typescript: npm:@typescript/typescript6@^6.0.2` - provides `tsc6`, and the JS API that
+  ESLint and the editor language service resolve as `typescript`
+
+Do not "correct" either alias to a plain `typescript` entry: one `typescript` package cannot
+serve both, and dropping the 6.0 alias breaks `npm run lint`. Collapse them once
+typescript-eslint supports TS 7.
+
+`baseUrl` is gone from `tsconfig.app.json` - TypeScript 7 dropped it - so `paths` entries are
+written relative to the tsconfig itself (`./src/*`).
+
 ## Architecture Overview
 
 This is a React 19 recipe management frontend using TypeScript, Vite, and Tailwind CSS v4. The UI text is in Latvian.

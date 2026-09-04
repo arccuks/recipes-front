@@ -23,17 +23,17 @@
         "noUnusedParameters": true,
         "noFallthroughCasesInSwitch": true,
 
-        /* Path aliases */
-        "baseUrl": ".",
+        /* Path aliases - resolved relative to this file (no `baseUrl`, which
+           TypeScript 6 deprecates and 7 drops). */
         "paths": {
-            "@/*": ["src/*"],
-            "@api": ["src/api"],
-            "@api/*": ["src/api/*"],
-            "@app/*": ["src/app/*"],
-            "@components/*": ["src/components/*"],
-            "@hooks/*": ["src/hooks/*"],
-            "@constants/*": ["src/constants/*"],
-            "@interfaces/*": ["src/interfaces/*"]
+            "@/*": ["./src/*"],
+            "@api": ["./src/api"],
+            "@api/*": ["./src/api/*"],
+            "@app/*": ["./src/app/*"],
+            "@components/*": ["./src/components/*"],
+            "@hooks/*": ["./src/hooks/*"],
+            "@constants/*": ["./src/constants/*"],
+            "@interfaces/*": ["./src/interfaces/*"]
         }
     },
     "include": ["src"]
