@@ -18,7 +18,7 @@ export const UserRoles = () => {
     const { id } = useParams();
     const [role, setRole] = useState<IRole | undefined>(undefined);
 
-    const { item, find, assignRole, removeRole } = useUserApi();
+    const { item, find, assignRole, removeRole, loading } = useUserApi();
 
     const handleUserRoleAdd = async () => {
         if (!id || !role?.name) {
@@ -46,7 +46,7 @@ export const UserRoles = () => {
     }, [find, id]);
 
     return (
-        <DefaultForm>
+        <DefaultForm loading={loading}>
             {!item?.roles?.length && <span>Nav datu</span>}
             {!!item?.roles?.length && (
                 <div>
@@ -80,7 +80,11 @@ export const UserRoles = () => {
                     value={role}
                 />
                 <span className="mt-auto">
-                    <ButtonFilled onClick={handleUserRoleAdd} disabled={!role}>
+                    <ButtonFilled
+                        onClick={handleUserRoleAdd}
+                        disabled={!role}
+                        loading={loading}
+                    >
                         Pievienot
                     </ButtonFilled>
                 </span>

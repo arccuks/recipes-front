@@ -5,7 +5,7 @@ import { useUserApi } from "@api";
 import { UserForm } from "./UserForm";
 
 const UserEdit = () => {
-    const { item, update, setItem, find } = useUserApi();
+    const { item, update, setItem, find, loading } = useUserApi();
     const { id } = useParams();
 
     useEffect(() => {
@@ -21,6 +21,7 @@ const UserEdit = () => {
             item={item}
             action={update}
             setItem={setItem}
+            loading={loading}
             header={routes.userEdit.name}
         />
     );

@@ -5,7 +5,7 @@ import { routes } from "../../constants/routes";
 import { IForm } from "../../interfaces/IForm";
 import { IUser } from "../../interfaces/IUser";
 
-export const UserForm = ({ item, setItem, action }: IForm<IUser>) => {
+export const UserForm = ({ item, setItem, action, loading }: IForm<IUser>) => {
     const navigate = useNavigate();
 
     const onUsernameChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -36,7 +36,7 @@ export const UserForm = ({ item, setItem, action }: IForm<IUser>) => {
     };
 
     return (
-        <DefaultForm onClick={handleSaveClick}>
+        <DefaultForm onClick={handleSaveClick} loading={loading}>
             <Input
                 onChange={onUsernameChange}
                 value={item.username}

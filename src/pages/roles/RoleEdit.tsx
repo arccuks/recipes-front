@@ -5,7 +5,7 @@ import { useRoleApi } from "@api";
 import { RoleForm } from "./RoleForm";
 
 export const RoleEdit = () => {
-    const { item, update, setItem, find } = useRoleApi();
+    const { item, update, setItem, find, loading } = useRoleApi();
     const { id } = useParams();
 
     useEffect(() => {
@@ -21,6 +21,7 @@ export const RoleEdit = () => {
             item={item}
             action={update}
             setItem={setItem}
+            loading={loading}
             header={routes.roleEdit.name}
         />
     );

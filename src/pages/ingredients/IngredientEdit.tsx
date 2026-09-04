@@ -10,7 +10,7 @@ export interface IIngredientsEdit {
 }
 
 const IngredientEdit = () => {
-    const { item, update, setItem, find } = useApi<IIngredient, IIngredient>({
+    const { item, update, setItem, find, loading } = useApi<IIngredient, IIngredient>({
         endpoint: "ingredient",
     });
     const { id } = useParams();
@@ -28,6 +28,7 @@ const IngredientEdit = () => {
             item={item}
             action={update}
             setItem={setItem}
+            loading={loading}
             header={routes.ingredientEdit.name}
         />
     );

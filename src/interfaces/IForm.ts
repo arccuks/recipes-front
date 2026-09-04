@@ -7,5 +7,5 @@ export interface IForm<T> {
     header: ReactNode;
     disabledInputs?: boolean;
     /** True while the resource has a request in flight - blocks a second save. */
-    loading?: boolean;
+    loading: boolean;
 }

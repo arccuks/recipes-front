@@ -7,7 +7,7 @@ import { RoleForm } from "./RoleForm";
 export interface IRolesAdd {}
 
 const RolesAdd = () => {
-    const { item, create, setItem } = useApi<IRole, IRole>({
+    const { item, create, setItem, loading } = useApi<IRole, IRole>({
         endpoint: "role",
     });
 
@@ -24,6 +24,7 @@ const RolesAdd = () => {
             item={item}
             action={create}
             setItem={setItem}
+            loading={loading}
             header={routes.roleAdd.name}
         />
     );

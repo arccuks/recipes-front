@@ -5,7 +5,7 @@ import { routes } from "../../constants/routes";
 import { IForm } from "../../interfaces/IForm";
 import { ITag } from "../../interfaces/ITag";
 
-export const TagForm = ({ item, setItem, action }: IForm<ITag>) => {
+export const TagForm = ({ item, setItem, action, loading }: IForm<ITag>) => {
     const navigate = useNavigate();
 
     const onNameChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -20,7 +20,7 @@ export const TagForm = ({ item, setItem, action }: IForm<ITag>) => {
     };
 
     return (
-        <DefaultForm onClick={handleSaveClick}>
+        <DefaultForm onClick={handleSaveClick} loading={loading}>
             <Input
                 onChange={onNameChange}
                 value={item.name}

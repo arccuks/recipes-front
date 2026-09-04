@@ -10,7 +10,7 @@ export interface ITagsEdit {
 }
 
 const TagEdit = () => {
-    const { item, update, setItem, find } = useApi<ITag, ITag>({
+    const { item, update, setItem, find, loading } = useApi<ITag, ITag>({
         endpoint: "tag",
     });
     const { id } = useParams();
@@ -28,6 +28,7 @@ const TagEdit = () => {
             item={item}
             action={update}
             setItem={setItem}
+            loading={loading}
             header={routes.tagEdit.name}
         />
     );

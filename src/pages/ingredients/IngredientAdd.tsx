@@ -7,7 +7,7 @@ import { IngredientForm } from "./IngredientForm";
 export interface IIngredientsAdd {}
 
 const IngredientsAdd = () => {
-    const { item, create, setItem } = useApi<IIngredient, IIngredient>({
+    const { item, create, setItem, loading } = useApi<IIngredient, IIngredient>({
         endpoint: "ingredient",
     });
 
@@ -24,6 +24,7 @@ const IngredientsAdd = () => {
             item={item}
             action={create}
             setItem={setItem}
+            loading={loading}
             header={routes.ingredientAdd.name}
         />
     );

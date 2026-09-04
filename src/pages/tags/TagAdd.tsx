@@ -7,7 +7,7 @@ import { TagForm } from "./TagForm";
 export interface ITagsAdd {}
 
 const TagsAdd = () => {
-    const { item, create, setItem } = useApi<ITag, ITag>({
+    const { item, create, setItem, loading } = useApi<ITag, ITag>({
         endpoint: "tag",
     });
 
@@ -24,6 +24,7 @@ const TagsAdd = () => {
             item={item}
             action={create}
             setItem={setItem}
+            loading={loading}
             header={routes.tagAdd.name}
         />
     );

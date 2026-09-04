@@ -6,7 +6,7 @@ import { IRecipe } from "../../interfaces/IRecipe";
 import { RecipesForm } from "./RecipesForm";
 
 const RecipesScale = () => {
-    const { item, update, setItem, find } = useApi<IRecipe, IRecipe>({
+    const { item, update, setItem, find, loading } = useApi<IRecipe, IRecipe>({
         endpoint: "recipe",
     });
     const { id } = useParams();
@@ -24,6 +24,7 @@ const RecipesScale = () => {
             item={item}
             action={update}
             setItem={setItem}
+            loading={loading}
             header={routes.recipeScale.name}
             scalePortions
             disabledInputs

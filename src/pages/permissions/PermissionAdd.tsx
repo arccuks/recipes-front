@@ -7,7 +7,7 @@ import { PermissionForm } from "./PermissionForm";
 export interface IPermissionsAdd {}
 
 const PermissionsAdd = () => {
-    const { item, create, setItem } = useApi<IPermission, IPermission>({
+    const { item, create, setItem, loading } = useApi<IPermission, IPermission>({
         endpoint: "permission",
     });
 
@@ -24,6 +24,7 @@ const PermissionsAdd = () => {
             item={item}
             action={create}
             setItem={setItem}
+            loading={loading}
             header={routes.permissionAdd.name}
         />
     );

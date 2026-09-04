@@ -5,7 +5,7 @@ import { routes } from "../../constants/routes";
 import { IForm } from "../../interfaces/IForm";
 import { IRole } from "../../interfaces/IRole";
 
-export const RoleForm = ({ item, setItem, action }: IForm<IRole>) => {
+export const RoleForm = ({ item, setItem, action, loading }: IForm<IRole>) => {
     const navigate = useNavigate();
 
     const onRoleNameChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -24,7 +24,7 @@ export const RoleForm = ({ item, setItem, action }: IForm<IRole>) => {
     };
 
     return (
-        <DefaultForm onClick={handleSaveClick}>
+        <DefaultForm onClick={handleSaveClick} loading={loading}>
             <Input
                 onChange={onRoleNameChange}
                 value={item.name}

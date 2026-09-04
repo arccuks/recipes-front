@@ -7,7 +7,7 @@ import { UserForm } from "./UserForm";
 export interface IUsersAdd {}
 
 const UsersAdd = () => {
-    const { item, create, setItem } = useUserApi();
+    const { item, create, setItem, loading } = useUserApi();
 
     useEffect(() => {
         setItem({
@@ -28,6 +28,7 @@ const UsersAdd = () => {
             item={item}
             action={create}
             setItem={setItem}
+            loading={loading}
             header={routes.userAdd.name}
         />
     );

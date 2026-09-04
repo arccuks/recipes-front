@@ -9,6 +9,7 @@ export const IngredientForm = ({
     item,
     setItem,
     action,
+    loading,
 }: IForm<IIngredient>) => {
     const navigate = useNavigate();
 
@@ -24,7 +25,7 @@ export const IngredientForm = ({
     };
 
     return (
-        <DefaultForm onClick={handleSaveClick}>
+        <DefaultForm onClick={handleSaveClick} loading={loading}>
             <Input
                 onChange={onNameChange}
                 value={item.name}

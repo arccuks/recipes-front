@@ -11,7 +11,7 @@ export interface IDefaultForm extends React.HtmlHTMLAttributes<HTMLDivElement> {
     contentClassName?: string;
     footerMidButton?: ReactNode;
     /** Shows a spinner in the save button and ignores further clicks. */
-    loading?: boolean;
+    loading: boolean;
 }
 
 export const DefaultForm = ({

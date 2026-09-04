@@ -10,7 +10,7 @@ export interface IPermissionsEdit {
 }
 
 const PermissionEdit = () => {
-    const { item, update, setItem, find } = useApi<IPermission, IPermission>({
+    const { item, update, setItem, find, loading } = useApi<IPermission, IPermission>({
         endpoint: "permission",
     });
     const { id } = useParams();
@@ -28,6 +28,7 @@ const PermissionEdit = () => {
             item={item}
             action={update}
             setItem={setItem}
+            loading={loading}
             header={routes.permissionEdit.name}
         />
     );

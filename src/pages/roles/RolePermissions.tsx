@@ -15,7 +15,8 @@ export const RolePermissions = () => {
         undefined,
     );
 
-    const { item, find, assignPermission, removePermission } = useRoleApi();
+    const { item, find, assignPermission, removePermission, loading } =
+        useRoleApi();
 
     const handleRolePermissionAdd = async () => {
         if (!id || !permission?.id) {
@@ -43,7 +44,7 @@ export const RolePermissions = () => {
     }, [find, id]);
 
     return (
-        <DefaultForm>
+        <DefaultForm loading={loading}>
             {!item?.permissions?.length && <span>Nav datu</span>}
             {!!item?.permissions?.length && (
                 <div>
@@ -85,6 +86,7 @@ export const RolePermissions = () => {
                     <ButtonFilled
                         onClick={handleRolePermissionAdd}
                         disabled={!permission}
+                        loading={loading}
                     >
                         Pievienot
                     </ButtonFilled>

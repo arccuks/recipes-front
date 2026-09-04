@@ -9,6 +9,7 @@ export const PermissionForm = ({
     item,
     setItem,
     action,
+    loading,
 }: IForm<IPermission>) => {
     const navigate = useNavigate();
 
@@ -28,7 +29,7 @@ export const PermissionForm = ({
     };
 
     return (
-        <DefaultForm onClick={handleSaveClick}>
+        <DefaultForm onClick={handleSaveClick} loading={loading}>
             <Input
                 onChange={onNameChange}
                 value={item.name}
