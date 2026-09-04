@@ -1,4 +1,4 @@
-import { Alarm, Scales } from "@carbon/icons-react";
+import { Alarm, Scales, TrashCan } from "@carbon/icons-react";
 import { ButtonCircle } from "@components/buttons/ButtonCircle";
 import { ImageCarousel } from "@components/image/ImageCarousel";
 import { useNavigate } from "react-router-dom";
@@ -11,7 +11,10 @@ import {
     resolveImageSrc,
 } from "../../../utils/ImagePath";
 
-export interface IRecipeCard extends IRecipe {}
+export interface IRecipeCard extends IRecipe {
+    /** Only supplied when the current user is allowed to delete - drives the trash button. */
+    onDelete?: () => void;
+}
 
 const getTagStyle = (index: number): string => {
     const styles = [
@@ -33,6 +36,7 @@ export const RecipeCard = ({
     recipeTags,
     name,
     recipeImages = [],
+    onDelete,
 }: IRecipeCard) => {
     const navigate = useNavigate();
 
@@ -51,6 +55,11 @@ export const RecipeCard = ({
             return;
         }
         navigate(routes.recipeScale.url(id));
+    };
+
+    const handleDelete = (event: React.MouseEvent<HTMLButtonElement>) => {
+        event.stopPropagation();
+        onDelete?.();
     };
 
     const coverPath = resolveImageSrc(recipeImages[0]) ?? NO_IMAGE_PATH;
@@ -113,12 +122,23 @@ export const RecipeCard = ({
                     <Alarm size={14} />
                     {duration} min
                 </span>
-                <ButtonCircle
-                    tooltip={{ tooltip: "Mainīt porcijas" }}
-                    onClick={openScale}
-                >
-                    <Scales size={16} />
-                </ButtonCircle>
+                <div className="flex items-center gap-1.5">
+                    <ButtonCircle
+                        tooltip={{ tooltip: "Mainīt porcijas" }}
+                        onClick={openScale}
+                    >
+                        <Scales size={16} />
+                    </ButtonCircle>
+                    {onDelete && (
+                        <ButtonCircle
+                            className="text-red-400 hover:text-red-300"
+                            tooltip={{ tooltip: "Dzēst" }}
+                            onClick={handleDelete}
+                        >
+                            <TrashCan size={16} />
+                        </ButtonCircle>
+                    )}
+                </div>
             </div>
         </div>
     );

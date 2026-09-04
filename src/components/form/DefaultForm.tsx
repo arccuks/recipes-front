@@ -10,6 +10,8 @@ export interface IDefaultForm extends React.HtmlHTMLAttributes<HTMLDivElement> {
     hideSaveButton?: boolean;
     contentClassName?: string;
     footerMidButton?: ReactNode;
+    /** Shows a spinner in the save button and ignores further clicks. */
+    loading?: boolean;
 }
 
 export const DefaultForm = ({
@@ -17,6 +19,7 @@ export const DefaultForm = ({
     onClick,
     hideSaveButton,
     footerMidButton,
+    loading,
 }: IDefaultForm) => {
     return (
         <Layout className="">
@@ -27,6 +30,7 @@ export const DefaultForm = ({
                         <ButtonFilled
                             className="uppercase w-full lg:w-auto"
                             onClick={onClick}
+                            loading={loading}
                             tooltip={{ tooltip: "Saglabāt" }}
                         >
                             Saglabāt

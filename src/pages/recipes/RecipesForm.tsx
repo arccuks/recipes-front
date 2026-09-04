@@ -24,6 +24,7 @@ export const RecipesForm = ({
     action,
     scalePortions,
     disabledInputs,
+    loading,
 }: IRecipeForm<IRecipe>) => {
     const navigate = useNavigate();
 
@@ -46,6 +47,10 @@ export const RecipesForm = ({
     };
 
     const handleSaveClick = async () => {
+        if (loading) {
+            return;
+        }
+
         await action();
     };
 
@@ -197,6 +202,7 @@ export const RecipesForm = ({
         <DefaultForm
             onClick={handleSaveClick}
             hideSaveButton={scalePortions}
+            loading={loading}
             footerMidButton={portionButton()}
         >
             <Input

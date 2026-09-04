@@ -7,7 +7,7 @@ import { RecipesForm } from "./RecipesForm";
 export interface IRecipesAdd {}
 
 const RecipesAdd = () => {
-    const { item, create, setItem } = useApi<IRecipe, IRecipe>({
+    const { item, create, setItem, loading } = useApi<IRecipe, IRecipe>({
         endpoint: "recipe",
     });
 
@@ -32,6 +32,7 @@ const RecipesAdd = () => {
             item={item}
             action={create}
             setItem={setItem}
+            loading={loading}
             header={routes.recipeAdd.name}
         />
     );

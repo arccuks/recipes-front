@@ -3,8 +3,10 @@ import { Layout } from "@app/layouts/Layout";
 import { Add } from "@carbon/icons-react";
 import { Card } from "@components/form/Card";
 import { Title } from "@components/header/Title";
+import { AppPermissions } from "@constants/AppPermissions";
 import { routes } from "@constants/routes";
 import { useLoadingOverlay } from "@hooks/overlay/LoadingOverlayContext";
+import { useAccessPermissions } from "@hooks/useAccessPermissions";
 import { useApi } from "@api";
 import { IRecipe } from "@interfaces/IRecipe";
 import { IRecipeSearchDto } from "@interfaces/IRecipeSearchDto";
@@ -16,9 +18,12 @@ import { RecipeFilters } from "./components/RecipeFilters";
 export const Recipes = () => {
     const { enableGlobalOverlay } = useLoadingOverlay();
     const endpoint = "recipe";
-    const { list, data } = useApi<IRecipe, IRecipeSearchDto>({
+    const { list, data, remove } = useApi<IRecipe, IRecipeSearchDto>({
         endpoint,
     });
+
+    const { userHasPermission } = useAccessPermissions();
+    const canDelete = userHasPermission(AppPermissions.DeleteAll);
 
     const navigate = useNavigate();
 
@@ -60,7 +65,15 @@ export const Recipes = () => {
                 <Card>
                     <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-4">
                         {data.map((recipe, index) => (
-                            <RecipeCard key={`${recipe.id}-${index}`} {...recipe} />
+                            <RecipeCard
+                                key={`${recipe.id}-${index}`}
+                                {...recipe}
+                                onDelete={
+                                    canDelete
+                                        ? () => remove(recipe)
+                                        : undefined
+                                }
+                            />
                         ))}
                     </div>
                 </Card>
