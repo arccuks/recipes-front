@@ -35,3 +35,30 @@ nearly attributed the resulting backend breakage to the work I was verifying.
   Do not "fix" or stash concurrent in-flight work to unblock my own verification - report the block instead.
 - My working tree is not private. Re-read `git status`/`git log` before describing what is or is not
   committed, rather than assuming the tree still looks the way I left it.
+
+## Buttons go through the button components
+
+Correction (2026-09-05): a new overlay control was written as a raw `<button>` with Tailwind
+classes, copying the neighbouring `<a>` pill. Clickable controls use `ButtonBase` and its
+wrappers - `ButtonCircle` for the round icon buttons, which is what the carousel chevrons right
+next to it already were. They carry the shared focus ring, disabled handling, tooltip and
+active state; a hand rolled `<button>` carries none of it and drifts.
+
+Rule: before styling a `<button>` by hand, check `src/components/buttons/`. A raw `<button>` is
+only defensible when the element is not button shaped at all (the carousel thumbnail tiles).
+
+The same went for the hand styled `<a>` next to it. A navigation stays an anchor - a `<button>`
+with `window.open` loses middle click, ctrl click and "copy link address" - but it wears the
+same clothes as the buttons: `ButtonLink` / `ButtonLinkCircle`. The look now lives in
+`buttonStyles.ts`, so button and anchor share one definition, and the component files keep fast
+refresh (`react-refresh/only-export-components` fails the lint on a non component export).
+
+Follow up: "the tile is not button shaped" was not a good enough reason to leave the carousel
+thumbnails as raw `<button>`s either. The design system grew two neutral options instead -
+`variant="bare"` (no colours) and `size="none"` (no padding) - so a control that is a surface for
+its own content still goes through `ButtonBase` and keeps the focus ring, the disabled handling
+and the tooltip. Reach for that before hand rolling the element.
+
+That conversion also turned up a real bug: `ButtonBase` never set `type`, so every button in the
+app defaulted to `type="submit"`. It now defaults to `"button"` - submitting is the case that has
+to say so.

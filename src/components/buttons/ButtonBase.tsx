@@ -1,15 +1,8 @@
 import { ReactNode } from "react";
 import { getTooltipProps, TooltipInput } from "../../utils/Tooltip";
+import { ButtonSize, ButtonVariant, getButtonClassName } from "./buttonStyles";
 
-// Button variants for different use cases
-export type ButtonVariant =
-    | "primary"
-    | "secondary"
-    | "outline"
-    | "ghost"
-    | "danger"
-    | "dark";
-export type ButtonSize = "xs" | "sm" | "md" | "lg" | "xl";
+export type { ButtonSize, ButtonVariant };
 
 export interface IButtonBase extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
@@ -23,54 +16,6 @@ export interface IButtonBase extends React.ButtonHTMLAttributes<HTMLButtonElemen
     fullWidth?: boolean;
 }
 
-// Utility functions for button styling
-const getVariantStyles = (variant: ButtonVariant): string => {
-    const variants = {
-        primary: `
-            bg-[var(--color-button-bg)] text-[var(--color-button-text)] border border-[var(--color-button-bg)]
-            hover:bg-[var(--color-button-hover)] hover:border-[var(--color-button-hover)]
-            active:bg-[var(--color-button-hover)] active:scale-95
-        `,
-        secondary: `
-            bg-[var(--color-surface-alt)] text-[var(--color-text-primary)] border border-[var(--color-border)]
-            hover:bg-[var(--color-card-bg-hover)] hover:border-[var(--color-text-secondary)]
-            active:bg-[var(--color-card-bg-hover)] active:scale-95
-        `,
-        outline: `
-            bg-transparent text-[var(--color-accent)] border border-[var(--color-accent)]
-            hover:bg-[var(--color-accent)] hover:text-[var(--color-button-text)]
-            active:bg-[var(--color-accent)] active:scale-95
-        `,
-        ghost: `
-            bg-transparent text-[var(--color-text-primary)] border border-transparent
-            hover:bg-[var(--color-surface-alt)] hover:text-[var(--color-text-primary)]
-            active:bg-[var(--color-surface-alt)] active:scale-95
-        `,
-        danger: `
-            bg-[var(--color-error)] text-white border border-[var(--color-error)]
-            hover:bg-red-600 hover:border-red-600
-            active:bg-red-600 active:scale-95
-        `,
-        dark: `
-            bg-[var(--color-surface)] text-[var(--color-text-primary)] border border-[var(--color-border)]
-            hover:bg-[var(--color-surface-elevated)] hover:border-[var(--color-text-secondary)]
-            active:bg-[var(--color-surface-elevated)] active:scale-95
-        `,
-    };
-    return variants[variant];
-};
-
-const getSizeStyles = (size: ButtonSize): string => {
-    const sizes = {
-        xs: "px-2 py-1 text-xs min-h-[var(--control-height-xs)]",
-        sm: "px-3 py-1.5 text-sm min-h-[var(--control-height-sm)]",
-        md: "px-4 py-2 text-sm min-h-[var(--control-height)]",
-        lg: "px-6 py-3 text-base min-h-[var(--control-height-lg)]",
-        xl: "px-8 py-4 text-lg min-h-[var(--control-height-xl)]",
-    };
-    return sizes[size];
-};
-
 const LoadingSpinner = ({ size }: { size: ButtonSize }) => {
     const spinnerSize = {
         xs: "w-3 h-3",
@@ -78,6 +23,7 @@ const LoadingSpinner = ({ size }: { size: ButtonSize }) => {
         md: "w-4 h-4",
         lg: "w-5 h-5",
         xl: "w-6 h-6",
+        none: "w-4 h-4",
     }[size];
 
     return (
@@ -99,6 +45,9 @@ export const ButtonBase = ({
     leftIcon,
     rightIcon,
     fullWidth = false,
+    // The HTML default is "submit", which fires the form on every button that only meant to
+    // handle its own click. Submitting is the rare case here, so it is the one that says so.
+    type = "button",
     ...props
 }: IButtonBase) => {
     const handleOnClick = (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -113,39 +62,17 @@ export const ButtonBase = ({
         onClick(event);
     };
 
-    const cn = [
-        // Base styles
-        `inline-flex items-center justify-center gap-2 font-medium rounded-[var(--control-radius)]
-         transition-all duration-200 ease-in-out outline-none focus:outline-none cursor-pointer
-         select-none touch-manipulation
-         focus-visible:shadow-[var(--control-focus-ring)]`,
-
-        // Variant styles
-        getVariantStyles(variant),
-
-        // Size styles
-        getSizeStyles(size),
-
-        // Width styles
-        fullWidth ? "w-full" : "",
-
-        // Custom className - moved before disabled styles to allow overrides
+    const cn = getButtonClassName({
+        variant,
+        size,
+        fullWidth,
         className,
-
-        // Disabled styles
-        disabled || loading
-            ? `
-            cursor-not-allowed hover:cursor-not-allowed
-            !bg-[var(--control-disabled-bg)] !text-[var(--control-disabled-text)]
-            !border-[var(--control-disabled-border)]
-        `
-            : "",
-    ]
-        .filter(Boolean)
-        .join(" ");
+        disabled: disabled || loading,
+    });
 
     return (
         <button
+            type={type}
             disabled={disabled || loading}
             onClick={handleOnClick}
             className={cn}

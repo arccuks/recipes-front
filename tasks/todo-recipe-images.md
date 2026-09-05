@@ -121,3 +121,21 @@ clickable parent:
 
 - Still no browser pass: swipe-versus-click on a real touch device is the one thing the render check cannot
   cover. Worth a quick check that swiping a card changes image without opening the recipe.
+
+## Full screen viewing (2026-09-05)
+
+Opening images one by one through the `Launch` link was the only way to see a whole image.
+Added a full screen viewer to `ImageCarousel` instead:
+
+- [x] `showFullscreen` (default on) puts a `Maximize` control next to the full size link.
+- [x] The overlay is a portal that renders **the same `ImageCarousel`** with
+      `imageFit="contain"`, `startIndex` set to the visible image and `showFullscreen={false}`,
+      so swipe, chevrons, arrow keys, the counter and the thumbnail strip all come for free.
+- [x] `startIndex`, `imageFit`, `autoFocus` and `onIndexChange` are the props that made that
+      reuse possible; `onIndexChange` leaves the page carousel on the image the viewer stopped at.
+- [x] Escape and a backdrop click close it, body scroll is locked while it is open, and the
+      backdrop handler stops propagation - React routes portal events to the owning tree, which
+      would otherwise open the edit page when the carousel sits in a `RecipeCard`.
+
+**Verified.** `tsc -b`, `eslint --max-warnings 0` and `vite build` all clean. No browser
+automation in this repo, so the overlay layout was not checked in a running browser.

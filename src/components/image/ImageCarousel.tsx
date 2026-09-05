@@ -4,13 +4,17 @@ import {
     ChevronLeft,
     ChevronRight,
     Launch,
+    Maximize,
     StarFilled,
     TrashCan,
 } from "@carbon/icons-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Classname } from "../../utils/Classname";
 import { NO_IMAGE_PATH } from "../../utils/ImagePath";
+import { ButtonBase } from "../buttons/ButtonBase";
 import { ButtonCircle } from "../buttons/ButtonCircle";
+import { ButtonLinkCircle } from "../buttons/ButtonLink";
+import { FullscreenOverlay } from "../modal/FullscreenOverlay";
 
 export interface ICarouselImage {
     /** Stable react key. */
@@ -29,10 +33,20 @@ export interface IImageCarousel {
     emptyText?: string;
     showThumbnails?: boolean;
     showFullSizeLink?: boolean;
+    /** Adds the expand control that opens the same carousel over the whole screen. */
+    showFullscreen?: boolean;
+    /** The viewport crops by default - the full screen viewer shows whole images instead. */
+    imageFit?: "cover" | "contain";
+    /** First visible image. Only read when the carousel mounts. */
+    startIndex?: number;
+    /** Puts the keyboard focus on the viewport, so arrow keys work right away. */
+    autoFocus?: boolean;
     /** Providing it turns on the delete control for the visible image. */
     onRemove?: (index: number) => void;
     /** Providing it turns on the reorder controls for the visible image. */
     onMove?: (fromIndex: number, toIndex: number) => void;
+    /** Reports every navigation, so another carousel can follow along. */
+    onIndexChange?: (index: number) => void;
 }
 
 const SWIPE_THRESHOLD_PX = 40;
@@ -44,15 +58,24 @@ export const ImageCarousel = ({
     emptyText = "Nav bilžu",
     showThumbnails = true,
     showFullSizeLink = true,
+    showFullscreen = true,
+    imageFit = "cover",
+    startIndex = 0,
+    autoFocus = false,
     onRemove,
     onMove,
+    onIndexChange,
 }: IImageCarousel) => {
-    const [index, setIndex] = useState(0);
+    const [index, setIndex] = useState(() =>
+        Math.min(Math.max(startIndex, 0), Math.max(images.length - 1, 0)),
+    );
     const [dragDx, setDragDx] = useState(0);
     const [dragging, setDragging] = useState(false);
+    const [fullscreen, setFullscreen] = useState(false);
     const dragStartX = useRef<number | null>(null);
     const swiped = useRef(false);
     const previousCount = useRef(images.length);
+    const viewport = useRef<HTMLDivElement>(null);
 
     const lastIndex = Math.max(images.length - 1, 0);
     const editable = !!onRemove || !!onMove;
@@ -69,13 +92,22 @@ export const ImageCarousel = ({
         );
     }, [images.length]);
 
+    useEffect(() => {
+        if (autoFocus) {
+            viewport.current?.focus();
+        }
+    }, [autoFocus]);
+
     const current = useMemo(
         () => images[Math.min(images.length - 1, index)],
         [images, index],
     );
 
     const goTo = (nextIndex: number) => {
-        setIndex(Math.min(Math.max(nextIndex, 0), lastIndex));
+        const target = Math.min(Math.max(nextIndex, 0), lastIndex);
+
+        setIndex(target);
+        onIndexChange?.(target);
     };
 
     const move = (offset: number) => {
@@ -188,10 +220,9 @@ export const ImageCarousel = ({
         );
     }
 
+    // The button base brings the radius, the cursor and the transition.
     const thumbnailClassname = (thumbnailIndex: number) =>
-        new Classname(
-            "relative shrink-0 overflow-hidden rounded-md border-2 cursor-pointer transition-colors",
-        ).add(
+        new Classname("relative shrink-0 overflow-hidden border-2").add(
             thumbnailIndex === index
                 ? "border-(--color-input-focus)"
                 : "border-(--color-input-border) hover:border-(--color-text-secondary)",
@@ -200,6 +231,7 @@ export const ImageCarousel = ({
     return (
         <div className={wrapperClassname}>
             <div
+                ref={viewport}
                 className={viewportClassname}
                 tabIndex={0}
                 role="group"
@@ -226,7 +258,11 @@ export const ImageCarousel = ({
                             key={image.key}
                             src={image.src}
                             alt={image.alt ?? `Bilde ${imageIndex + 1}`}
-                            className="w-full h-full shrink-0 object-cover"
+                            className={`w-full h-full shrink-0 ${
+                                imageFit === "contain"
+                                    ? "object-contain"
+                                    : "object-cover"
+                            }`}
                             draggable={false}
                             loading={imageIndex === 0 ? "eager" : "lazy"}
                         />
@@ -259,32 +295,44 @@ export const ImageCarousel = ({
                     </>
                 )}
 
-                {showFullSizeLink && current.href && (
-                    <a
-                        href={current.href}
-                        target="_blank"
-                        rel="noreferrer"
-                        title="Atvērt pilnā izmērā"
-                        onPointerDown={stopDrag}
-                        className="absolute bottom-1 right-1 rounded-full bg-black/70 p-1.5 text-white hover:text-gray-300"
-                    >
-                        <Launch size={16} />
-                    </a>
-                )}
+                <div className="absolute bottom-1 right-1 flex items-center gap-1">
+                    {showFullscreen && (
+                        <ButtonCircle
+                            tooltip={{ tooltip: "Skatīt pilnekrānā" }}
+                            onPointerDown={stopDrag}
+                            onClick={withoutBubbling(() => setFullscreen(true))}
+                        >
+                            <Maximize size={16} />
+                        </ButtonCircle>
+                    )}
+                    {showFullSizeLink && current.href && (
+                        <ButtonLinkCircle
+                            href={current.href}
+                            external
+                            tooltip={{ tooltip: "Atvērt pilnā izmērā" }}
+                            onPointerDown={stopDrag}
+                            onClick={(event) => event.stopPropagation()}
+                        >
+                            <Launch size={16} />
+                        </ButtonLinkCircle>
+                    )}
+                </div>
             </div>
 
             {showThumbnails && images.length > 1 && (
-                <div className="flex gap-2 overflow-x-auto pb-1">
+                <div className="flex gap-2 overflow-x-auto pb-1 shrink-0">
                     {images.map((image, imageIndex) => (
-                        <button
+                        <ButtonBase
                             key={image.key}
-                            type="button"
+                            variant="bare"
+                            size="none"
                             className={thumbnailClassname(imageIndex)}
-                            title={
-                                imageIndex === 0
-                                    ? "Galvenā bilde"
-                                    : `Bilde ${imageIndex + 1}`
-                            }
+                            tooltip={{
+                                tooltip:
+                                    imageIndex === 0
+                                        ? "Galvenā bilde"
+                                        : `Bilde ${imageIndex + 1}`,
+                            }}
                             onClick={withoutBubbling(() => goTo(imageIndex))}
                         >
                             <img
@@ -299,7 +347,7 @@ export const ImageCarousel = ({
                                     <StarFilled size={12} />
                                 </span>
                             )}
-                        </button>
+                        </ButtonBase>
                     ))}
                 </div>
             )}
@@ -337,6 +385,24 @@ export const ImageCarousel = ({
                         </ButtonCircle>
                     )}
                 </div>
+            )}
+
+            {/* Full screen is the same carousel again - whole images, and every control it has. */}
+            {fullscreen && (
+                <FullscreenOverlay onClose={() => setFullscreen(false)}>
+                    <ImageCarousel
+                        images={images}
+                        className="grow min-h-0"
+                        viewportClassName="grow min-h-0 aspect-auto rounded-none border-0 bg-transparent"
+                        imageFit="contain"
+                        startIndex={index}
+                        autoFocus
+                        showFullscreen={false}
+                        showThumbnails={showThumbnails}
+                        showFullSizeLink={showFullSizeLink}
+                        onIndexChange={setIndex}
+                    />
+                </FullscreenOverlay>
             )}
         </div>
     );
