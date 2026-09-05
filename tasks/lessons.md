@@ -62,3 +62,21 @@ and the tooltip. Reach for that before hand rolling the element.
 That conversion also turned up a real bug: `ButtonBase` never set `type`, so every button in the
 app defaulted to `type="submit"`. It now defaults to `"button"` - submitting is the case that has
 to say so.
+
+## Prettier runs at four spaces - and only over what I touched
+
+Mistake (2026-09-05): reformatted the files touched by the create/edit navigation change with
+`npx prettier --write`. The repo had no prettier config, so it fell back to its defaults - two
+space indent, `printWidth` 80 - and rewrote 20 files end to end, burying a ~60 line change in an
+800 line diff. Reverted with `git checkout --` and re-applied the edits by hand.
+
+Fixed at the root: `.prettierrc.json` now pins `tabWidth: 4`, `printWidth: 80` and
+`endOfLine: "auto"` (auto matters - the working tree is CRLF, and prettier's `lf` default rewrote
+every line of every file it read), with an override putting JSON and YAML config at two spaces.
+`.prettierignore` keeps it off `dist`, `.vite` and the lockfile. The config is named
+`.prettierrc.json` rather than `.prettierrc` so it matches its own `*.json` override.
+
+Rule: prettier is safe to run now, but the repo is not fully formatted - 34 files still drift, so
+a repo wide `--write` is still a huge unrelated diff. Format only the files the current change
+touches, and check `git diff --stat` afterwards: a formatter that reports more churn than the
+change itself is misconfigured, not helpful.

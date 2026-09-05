@@ -1,13 +1,16 @@
 import { useEffect } from "react";
 import { routes } from "../../constants/routes";
 import { useUserApi } from "@api";
+import { useCreateAction } from "@hooks/useSaveAction";
 import { IUser } from "../../interfaces/IUser";
 import { UserForm } from "./UserForm";
 
 export interface IUsersAdd {}
 
 const UsersAdd = () => {
-    const { item, create, setItem, loading } = useUserApi();
+    const user = useUserApi();
+    const { item, setItem, loading } = user;
+    const save = useCreateAction(user, routes.userEdit.url, routes.users.url);
 
     useEffect(() => {
         setItem({
@@ -26,7 +29,7 @@ const UsersAdd = () => {
     return (
         <UserForm
             item={item}
-            action={create}
+            action={save}
             setItem={setItem}
             loading={loading}
             header={routes.userAdd.name}

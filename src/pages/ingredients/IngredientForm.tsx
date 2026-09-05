@@ -18,10 +18,11 @@ export const IngredientForm = ({
     };
 
     const handleSaveClick = async () => {
-        const success = await action();
-        if (success) {
-            navigate(routes.ingredients.url);
+        if (loading) {
+            return;
         }
+
+        await action();
     };
 
     return (

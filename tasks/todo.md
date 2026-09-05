@@ -1,96 +1,43 @@
-# Unify `useApi` + `useApi2` into one extensible API layer
+# Create -> edit page navigation
 
-Goal: one hook for every call. Plain CRUD works with zero config, custom endpoints
-are added by subclassing instead of by dropping down to raw `fetch`/`useRequestBuilder`.
+Goal: after a successful create the user lands on that record's edit page; a failed
+create keeps them on the add page with the values they typed.
 
-```ts
-const tag = useApi<ITag, ITag>({ endpoint: "tag" });   // list/find/create/update/remove
-tag.update(item);
+## Plan
 
-class TagApi extends ApiClient<ITag, ITag> {           // custom endpoints
-    activate = (active: boolean) => this.post("activate", { active });
-}
-const useTagApi = () => useApi({ endpoint: "tag", client: TagApi });
-```
-
-## Layering
-
-`ApiClient` (transport + CRUD + toasts) <- `useApi` (React state + token refresh) <- resource clients
-
-## Tasks
-
-- [x] `src/api/ApiClient.ts` - base class: url building, auth header, error extraction,
-      success toasts, `get/post/put/delete` transport verbs, `list/find/create/update/remove` CRUD
-- [x] `src/api/useApi.ts` - hook: one stable client instance per component, `ensureFreshToken`
-      on **every** request (old `create`/`update`/`remove` skipped it and sent stale tokens)
-- [x] `src/api/clients/` - `AuthApi`, `ProfileApi`, `UserApi`, `RoleApi`
-- [x] `@api` path alias (tsconfig.app.json + vite.config.ts)
-- [x] Migrate all `useApi` call sites (`post` -> `list`/`find`)
-- [x] Migrate all `useApi2` call sites; delete `src/services/userProfileService.ts`
-- [x] Delete `src/hooks/useApi.ts` and `src/hooks/useApi2.ts`
-- [x] `npm run type-check` + `npm run lint` clean
-- [x] Update CLAUDE.md API layer section
+- [x] `CrudClient.create` adopts the created record into `item`, so the add page
+      learns the new id (the API already returns the row - see `IngredientApi.add`).
+- [x] New `src/hooks/useSaveAction.ts`:
+      - `useCreateAction(client, editUrl, listUrl)` - create, then `navigate(editUrl(id), { replace: true })`;
+        falls back to the list when the API answers without an id.
+      - `useUpdateAction(client, listUrl)` - keeps today's "edit saves, go back to the list".
+- [x] Forms stop navigating on save - the page owns the flow, the form owns the fields.
+- [x] Add pages pass `useCreateAction(...)` as `action`.
+- [x] Edit pages (ingredient, permission, role, tag, user) pass `useUpdateAction(...)`;
+      recipe edit / scale keep `update` (they already stay on the page).
+- [x] `npm run lint` + `npm run type-check`.
 
 ## Review
 
-**Who owns the state.** The first cut mirrored `data`/`item`/`loading` in `useState` and assigned
-them onto the client during render. `react-hooks/immutability` (the compiler-aware rules in
-eslint-plugin-react-hooks v7) rejects that, and rightly - a `useState` value is immutable.
-The client now *is* the store: it owns those fields, mutates them only inside its own async
-methods, and the component subscribes with `useSyncExternalStore(subscribe, getVersion)`.
-Nothing is mutated during render, there is no duplicated state, and a method can never read a
-stale closure of its own data.
+Done. A successful create now lands on the new record's edit page; a failed one leaves the user
+on the add form with everything they typed, next to the error toast.
 
-**Fixes carried in.**
+- `CrudClient.create` adopts the created row into `item` (`isCreatedRow` - only a payload that
+  carries an id, so a bare `{ message }` answer cannot replace the record the form renders).
+  `IngredientApi.add` already relied on the create endpoint answering with the row.
+- `src/hooks/useSaveAction.ts` - `useCreateAction(client, editUrl, listUrl)` and
+  `useUpdateAction(client, listUrl)`. The create redirect uses `replace: true`, so Back from the
+  edit page returns to the list, not to an add form for a record that now exists. Without an id
+  in the answer it falls back to the list, which is where creates used to land.
+- Navigation left the forms: they only `await action()` and keep the `loading` guard, which is
+  what `RecipesForm` already did. `IngredientForm` keeps `useNavigate` for the related recipe
+  chips.
+- Edit pages pass `useUpdateAction`, so "save, back to the list" is unchanged. Recipe edit and
+  recipe scale still pass `update` and stay on the page, as before.
 
-- Token refresh now runs for `create`/`update`/`remove` too. The old `makeRequest` read
-  `localStorage` directly and never called `ensureFreshToken`, so any write on an expired token
-  was simply lost.
-- `loading` is ref counted, so the debounced recipe search cannot have one finished request
-  clear the spinner of another still in flight.
-- `remove` filters `data` with a functional update instead of the render-time `data` closure.
-- A read that returns a single object no longer leaves `data` as a non-array.
-- Error text is capped at 300 chars, so an HTML error page cannot become the toast.
+Behaviour deltas: only the create path. Nothing else about save changed.
 
-**Behaviour changes to know about.**
+Verified: `npm run lint`, `npm run type-check`, `npm run build` all clean.
 
-- List URLs lost their trailing slash (`/api/tag/` -> `/api/tag`). Both forms already reached the
-  same routes (`useApi2` used the un-slashed form against the same server).
-- `DELETE` no longer carries a body. The old one sent the *selected* item, not the row being
-  deleted - almost always `undefined` in the table pages.
-- `useApi2`s `{ data, message }` wrapper is gone; transport verbs return the payload or
-  `undefined`, and the error toast has already been shown.
-
-**Follow-up: decomposition (same session).** Two of the four splits proposed in review:
-
-- `columnHelper` off the client and into the seven table pages as a module constant. It is a
-  typed identity function, not per-instance state, and the API layer no longer imports
-  `@tanstack/react-table` at all.
-- `ApiClient` (transport, `loading`, subscribe) split from `CrudClient` (`data`/`item` + the five
-  CRUD calls). This fixed a real hole, not just tidiness: `AuthApi` and `ProfileApi` inherited the
-  full CRUD surface, so `useAuthApi().remove()` type-checked and would have fired
-  `DELETE /api/auth`. Both now extend the lean base and those calls are compile errors -
-  verified with a throwaway negative type test.
-
-- `TokenProvider` extracted: storage, JWT expiry and the refresh handshake left the transport
-  layer. `IApiConfig` now takes `getToken`, and the clients no longer touch `localStorage`.
-- Reporting injected: `onError` / `onSuccess` in the config, wired to `toast` only in `useApi`,
-  and the Latvian copy moved to `src/constants/ApiMessages.ts`. `src/api/` now contains no UI
-  copy and no react-toastify import outside the hook.
-
-- `useRequestBuilder` deleted. It was down to one consumer making one call, and the FormData
-  support it existed for was dead - nothing in the app sends FormData. That call became
-  `IngredientApi.add`, which returns the created row so the select can pick it immediately.
-  It also fixed a latent bug there: the old code did `data.push(ingredient)`, mutating state
-  in place without notifying anyone; it now goes through `setData`.
-
-Still open from that review: extracting the store (not worth it until something needs caching or
-cancellation), and the `joinResource` helper for the `user-role` / `role-permission` duplication.
-Two ad hoc `fetch` calls also remain - `useIngredientPrices` and `OAuthProcessor` - both of which
-swallow errors on purpose and would need `silent: true` to move over.
-
-**Verified.** `tsc -b` clean, `eslint --max-warnings 0` clean, `vite build` clean, dev server
-boots and serves transformed modules. 33 behaviour assertions against a stubbed `fetch` cover URL
-building, every verb, state sync, subscriber notification, error extraction, anonymous requests
-and the stale-token refresh. Not verified against a live backend - no local API was running and
-the deployed one was left alone.
+Note: the previous plan in this file (the `useApi` unification, all items done) was archived to
+`tasks/todo-api-unification.md`.

@@ -1,15 +1,16 @@
 import { useEffect } from "react";
 import { routes } from "../../constants/routes";
 import { useApi } from "@api";
+import { useCreateAction } from "@hooks/useSaveAction";
 import { IRole } from "../../interfaces/IRole";
 import { RoleForm } from "./RoleForm";
 
 export interface IRolesAdd {}
 
 const RolesAdd = () => {
-    const { item, create, setItem, loading } = useApi<IRole, IRole>({
-        endpoint: "role",
-    });
+    const role = useApi<IRole, IRole>({ endpoint: "role" });
+    const { item, setItem, loading } = role;
+    const save = useCreateAction(role, routes.roleEdit.url, routes.role.url);
 
     useEffect(() => {
         setItem({ name: "", code: "" } as IRole);
@@ -22,7 +23,7 @@ const RolesAdd = () => {
     return (
         <RoleForm
             item={item}
-            action={create}
+            action={save}
             setItem={setItem}
             loading={loading}
             header={routes.roleAdd.name}

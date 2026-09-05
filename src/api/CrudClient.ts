@@ -5,6 +5,16 @@ import { IBaseModel } from "@interfaces/IBaseModel";
 import { ApiClient, ApiPath } from "./ApiClient";
 
 /**
+ * A create answers with the new row, a plain message or nothing - the id is what
+ * tells them apart, and a row without one is of no use to the caller anyway.
+ */
+const isCreatedRow = <T extends IBaseModel>(payload: unknown): payload is T =>
+    typeof payload === "object" &&
+    payload !== null &&
+    !Array.isArray(payload) &&
+    (payload as T).id !== undefined;
+
+/**
  * A resource with records on top of {@link ApiClient}: the five CRUD calls and the
  * `data` / `item` they fill. Reads are POST based, which is this API's convention.
  *
@@ -59,14 +69,21 @@ export class CrudClient<
         return result.ok;
     };
 
-    /** `POST {endpoint}/create` - defaults to the item held in state. */
-    create = async (item: unknown = this.item): Promise<boolean> =>
-        (
-            await this.send(HttpMethod.Post, "create", {
-                body: item,
-                success: ApiMessages.created,
-            })
-        ).ok;
+    /**
+     * `POST {endpoint}/create` - defaults to the item held in state. The created
+     * row replaces `item` when the API answers with one, so the caller can read
+     * the new id (see `useCreateAction`).
+     */
+    create = async (item: unknown = this.item): Promise<boolean> => {
+        const result = await this.send<T>(HttpMethod.Post, "create", {
+            body: item,
+            success: ApiMessages.created,
+        });
+
+        if (result.ok && isCreatedRow<T>(result.data)) this.setItem(result.data);
+
+        return result.ok;
+    };
 
     /** `PUT {endpoint}/{id}` - defaults to the item held in state. */
     update = async (item: T | undefined = this.item): Promise<boolean> =>

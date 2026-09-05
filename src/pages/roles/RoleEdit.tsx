@@ -2,10 +2,13 @@ import { useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { routes } from "../../constants/routes";
 import { useRoleApi } from "@api";
+import { useUpdateAction } from "@hooks/useSaveAction";
 import { RoleForm } from "./RoleForm";
 
 export const RoleEdit = () => {
-    const { item, update, setItem, find, loading } = useRoleApi();
+    const role = useRoleApi();
+    const { item, setItem, find, loading } = role;
+    const save = useUpdateAction(role, routes.role.url);
     const { id } = useParams();
 
     useEffect(() => {
@@ -19,7 +22,7 @@ export const RoleEdit = () => {
     return (
         <RoleForm
             item={item}
-            action={update}
+            action={save}
             setItem={setItem}
             loading={loading}
             header={routes.roleEdit.name}
