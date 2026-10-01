@@ -3,8 +3,10 @@
     --color-tooltip-bg: #1a1717;
 }
 
+/* Above every layer up to and including modals and overlays (z-50) */
 .react-tooltip {
     background-color: var(--color-tooltip-bg) !important;
+    z-index: 60;
 }
 
 .react-tooltip .react-tooltip-arrow {

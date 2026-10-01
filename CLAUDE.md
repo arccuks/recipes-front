@@ -57,7 +57,7 @@ subscribes via `useSyncExternalStore`, so method identities stay stable and can 
 dependencies.
 
 ```ts
-const tag = useApi<ITag, ITag>({ endpoint: "tag" });   // a CrudClient
+const tag = useApi<ITag, ITag>({ endpoint: "tag" }); // a CrudClient
 // list(query) find(id) create(item) update(item) remove(item)
 // get/post/put/delete(path, body)                     - ad hoc endpoints
 ```
@@ -178,3 +178,4 @@ Admin-only routes use `protectionRole={AppRoles.Admin}` on `PrivateRoute`.
 - **Simplicity First:** Make every change as simple as possible. Impact minimal code.
 - **No Laziness:** Find root causes. No temporary fixes. Senior developer standards.
 - **Minimal Impact:** Changes should only touch what's necessary. Avoid introducing bugs.
+- **Self documented code:** There should be no code comments, code should be self explanatory with good naming.

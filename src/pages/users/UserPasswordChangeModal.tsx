@@ -1,5 +1,5 @@
 import { Renew, View, ViewOff } from "@carbon/icons-react";
-import { ButtonCrudAction } from "@components/buttons/ButtonCrudAction";
+import { ButtonCircle } from "@components/buttons/ButtonCircle";
 import { ButtonFilled } from "@components/buttons/ButtonFilled";
 import { Input } from "@components/input/Input";
 import { Modal } from "@components/modal/Modal";
@@ -60,28 +60,29 @@ export const UserPasswordChangeModal = ({
                         placeholder="Ievadiet jauno paroli"
                         inputWrapperClass="flex-1"
                     />
-                    <ButtonCrudAction
-                        tooltip={{
-                            tooltip: showPassword
-                                ? "Slēpt paroli"
-                                : "Rādīt paroli",
-                        }}
-                    >
-                        {showPassword ? (
-                            <ViewOff
-                                size={20}
-                                onClick={() => setShowPassword(false)}
-                            />
-                        ) : (
-                            <View
-                                size={20}
-                                onClick={() => setShowPassword(true)}
-                            />
-                        )}
-                    </ButtonCrudAction>
-                    <ButtonCrudAction tooltip={{ tooltip: "Ģenerēt paroli" }}>
-                        <Renew size={20} onClick={handleGeneratePassword} />
-                    </ButtonCrudAction>
+                    {/* Input-tall box so the buttons centre on the field, not the label */}
+                    <div className="flex items-center gap-1.5 h-(--input-height)">
+                        <ButtonCircle
+                            tooltip={{
+                                tooltip: showPassword
+                                    ? "Slēpt paroli"
+                                    : "Rādīt paroli",
+                            }}
+                            onClick={() => setShowPassword((show) => !show)}
+                        >
+                            {showPassword ? (
+                                <ViewOff size={16} />
+                            ) : (
+                                <View size={16} />
+                            )}
+                        </ButtonCircle>
+                        <ButtonCircle
+                            tooltip={{ tooltip: "Ģenerēt paroli" }}
+                            onClick={handleGeneratePassword}
+                        >
+                            <Renew size={16} />
+                        </ButtonCircle>
+                    </div>
                 </div>
                 <ButtonFilled
                     onClick={handlePasswordChange}

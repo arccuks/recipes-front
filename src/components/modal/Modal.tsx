@@ -46,11 +46,11 @@ export const Modal: React.FC<IModal> = ({
     );
 
     const backdropCn = new Classname(
-        `fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm`,
+        `fixed inset-0 bg-black/60 backdrop-blur-sm`,
     );
 
     const contentCn = new Classname(
-        `relative bg-[var(--color-surface)] rounded-xl shadow-[var(--shadow-card)] w-full ${maxWidth} max-h-[90vh] overflow-hidden`,
+        `relative bg-(--color-surface-elevated) border border-(--color-border) rounded-xl shadow-2xl shadow-black/70 w-full ${maxWidth} max-h-[90vh] overflow-hidden`,
     ).add(className);
 
     const handleBackdropClick = (e: React.MouseEvent) => {
