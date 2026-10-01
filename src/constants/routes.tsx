@@ -46,6 +46,13 @@ export const routes = {
         url: (id: string | number) => `/recipe/scale/${id}`,
         name: "Receptes porcijas",
     },
+    recipeView: {
+        url: (id: string | number, portions?: number) =>
+            portions
+                ? `/recipe/view/${id}?portions=${portions}`
+                : `/recipe/view/${id}`,
+        name: "Gatavošanas saraksts",
+    },
 
     ingredients: {
         url: "/ingredient",

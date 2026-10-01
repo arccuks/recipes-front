@@ -1,4 +1,4 @@
-import { Alarm, Scales, TrashCan } from "@carbon/icons-react";
+import { Alarm, ListChecked, Scales, TrashCan } from "@carbon/icons-react";
 import { ButtonCircle } from "@components/buttons/ButtonCircle";
 import { ImageCarousel } from "@components/image/ImageCarousel";
 import { useNavigate } from "react-router-dom";
@@ -44,7 +44,16 @@ export const RecipeCard = ({
         navigate(routes.recipeScale.url(id));
     };
 
-    const handleDelete = (event: React.MouseEvent<HTMLButtonElement>) => {
+    const openChecklist = (event: React.MouseEvent<HTMLButtonElement>) => {
+        event.stopPropagation();
+        if (!id) {
+            toast.error("Bad data");
+            return;
+        }
+        navigate(routes.recipeView.url(id));
+    };
+
+    const handleDelete =(event: React.MouseEvent<HTMLButtonElement>) => {
         event.stopPropagation();
         onDelete?.();
     };
@@ -95,6 +104,12 @@ export const RecipeCard = ({
                     {duration} min
                 </span>
                 <div className="flex items-center gap-1.5">
+                    <ButtonCircle
+                        tooltip={{ tooltip: routes.recipeView.name }}
+                        onClick={openChecklist}
+                    >
+                        <ListChecked size={16} />
+                    </ButtonCircle>
                     <ButtonCircle
                         tooltip={{ tooltip: "Mainīt porcijas" }}
                         onClick={openScale}

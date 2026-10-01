@@ -179,13 +179,25 @@ export const RecipesForm = ({
         navigate(routes.recipeScale.url(item.id!));
     };
 
-    const portionButton = () => {
+    const openChecklist = () => {
+        navigate(routes.recipeView.url(item.id!, +scale.toFixed(2)));
+    };
+
+    const footerMidButton = () => {
         if (!item.id) {
             return null;
         }
 
-        if (document.location.href.includes(routes.recipeScale.url(item.id!))) {
-            return null;
+        if (scalePortions) {
+            return (
+                <ButtonFilled
+                    onClick={openChecklist}
+                    className="uppercase w-full lg:w-auto"
+                    tooltip={{ tooltip: routes.recipeView.name }}
+                >
+                    Saraksts
+                </ButtonFilled>
+            );
         }
 
         return (
@@ -203,7 +215,7 @@ export const RecipesForm = ({
             onClick={handleSaveClick}
             hideSaveButton={scalePortions}
             loading={loading}
-            footerMidButton={portionButton()}
+            footerMidButton={footerMidButton()}
         >
             <Input
                 onChange={onNameChange}

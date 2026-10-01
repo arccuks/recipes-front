@@ -15,6 +15,7 @@ import Recipes from "../pages/recipes/Recipes";
 import RecipesAdd from "../pages/recipes/RecipesAdd";
 import RecipesEdit from "../pages/recipes/RecipesEdit";
 import RecipesScale from "../pages/recipes/RecipesScale";
+import RecipeView from "../pages/recipes/RecipeView";
 import RoleAdd from "../pages/roles/RoleAdd";
 import { RoleEdit } from "../pages/roles/RoleEdit";
 import { RolePermissions } from "../pages/roles/RolePermissions";
@@ -47,6 +48,7 @@ export const protectedRoutes: IRouteEntry[] = [
     { path: routes.recipeAdd.url, element: <RecipesAdd /> },
     { path: routes.recipeEdit.url(":id"), element: <RecipesEdit /> },
     { path: routes.recipeScale.url(":id"), element: <RecipesScale /> },
+    { path: routes.recipeView.url(":id"), element: <RecipeView /> },
 
     { path: routes.ingredients.url, element: <Ingredients /> },
     { path: routes.ingredientAdd.url, element: <IngredientsAdd /> },
