@@ -40,13 +40,14 @@ export const UserForm = ({ item, setItem, action, loading }: IForm<IUser>) => {
                 label="Lietotājvārds"
                 disabled={!!item.id}
             />
-            <Input
-                onChange={onPasswordChange}
-                value={item.password}
-                label="Parole"
-                type="password"
-                disabled={!!item.id}
-            />
+            {!item.id && (
+                <Input
+                    onChange={onPasswordChange}
+                    value={item.password}
+                    label="Parole"
+                    type="password"
+                />
+            )}
             <Input onChange={onNameChange} value={item.name} label="Vārds" />
             <Input
                 onChange={onSurnameChange}

@@ -10,25 +10,12 @@ import {
     NO_IMAGE_PATH,
     resolveImageSrc,
 } from "../../../utils/ImagePath";
+import { RecipeTags } from "./RecipeTags";
 
 export interface IRecipeCard extends IRecipe {
     /** Only supplied when the current user is allowed to delete - drives the trash button. */
     onDelete?: () => void;
 }
-
-const getTagStyle = (index: number): string => {
-    const styles = [
-        "bg-blue-500/20 text-blue-300 border-blue-500/40",
-        "bg-green-500/20 text-green-300 border-green-500/40",
-        "bg-amber-500/20 text-amber-300 border-amber-500/40",
-        "bg-purple-500/20 text-purple-300 border-purple-500/40",
-        "bg-pink-500/20 text-pink-300 border-pink-500/40",
-        "bg-teal-500/20 text-teal-300 border-teal-500/40",
-        "bg-indigo-500/20 text-indigo-300 border-indigo-500/40",
-        "bg-orange-500/20 text-orange-300 border-orange-500/40",
-    ];
-    return styles[index % styles.length];
-};
 
 export const RecipeCard = ({
     id,
@@ -99,22 +86,7 @@ export const RecipeCard = ({
                 </h3>
             </div>
 
-            {/* Tags */}
-            <div className="flex flex-wrap gap-2 px-3 py-2 grow max-h-10 overflow-hidden">
-                {recipeTags.map((rt, index) => (
-                    <span
-                        key={rt.id}
-                        className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border whitespace-nowrap shrink-0 ${getTagStyle(index)}`}
-                    >
-                        {rt.tag?.name}
-                    </span>
-                ))}
-                {!recipeTags.length && (
-                    <span className="text-xs text-(--color-text-secondary) italic whitespace-nowrap">
-                        Nav tagu
-                    </span>
-                )}
-            </div>
+            <RecipeTags recipeTags={recipeTags} />
 
             {/* Footer */}
             <div className="flex items-center justify-between px-3 pb-3 pt-2 mt-auto border-t border-(--color-border)">

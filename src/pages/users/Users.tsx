@@ -6,15 +6,31 @@ import { toast } from "react-toastify";
 import { Badge } from "@components/badge/Badge";
 import { ButtonCrudAction } from "@components/buttons/ButtonCrudAction";
 import { ButtonFilled } from "@components/buttons/ButtonFilled";
+import { DeviceIcon } from "@components/device/DeviceIcon";
 import { TableForm } from "@components/form/TableForm";
 import { CrudActions } from "@components/table/components/CrudActions";
 import { routes } from "../../constants/routes";
 import { useUserApi } from "@api";
 import { IBaseModel } from "../../interfaces/IBaseModel";
 import { IUser } from "../../interfaces/IUser";
+import { displayDate } from "../../utils/DateUtils";
 import { UserPasswordChangeModal } from "./UserPasswordChangeModal";
 
 const columnHelper = createTableColumnHelper<IUser>();
+
+// Green this calendar month, yellow the two before it, red anything older.
+const lastActivityColor = (value: string) => {
+    const date = new Date(value);
+    const now = new Date();
+    const monthsAgo =
+        (now.getFullYear() - date.getFullYear()) * 12 +
+        now.getMonth() -
+        date.getMonth();
+
+    if (monthsAgo <= 0) return "text-(--color-success)";
+    if (monthsAgo <= 2) return "text-(--color-warning)";
+    return "text-(--color-error)";
+};
 
 const Users = () => {
     const endpoint = "user";
@@ -76,6 +92,33 @@ const Users = () => {
                         >
                             Atbloķēt
                         </ButtonFilled>
+                    );
+                },
+            }),
+            columnHelper.accessor((user) => user.lastActivity?.date, {
+                id: "lastActivity",
+                header: "Pēdējā aktivitāte",
+                cell: ({ row, getValue }) => {
+                    const lastActivity = row.original.lastActivity;
+
+                    if (!lastActivity) {
+                        return (
+                            <span className="text-(--color-error) italic whitespace-nowrap">
+                                Nav datu
+                            </span>
+                        );
+                    }
+
+                    return (
+                        <span
+                            className="inline-flex items-center gap-2 whitespace-nowrap"
+                            title={lastActivity.device ?? undefined}
+                        >
+                            <DeviceIcon device={lastActivity.device} />
+                            <span className={lastActivityColor(lastActivity.date)}>
+                                {displayDate(getValue())}
+                            </span>
+                        </span>
                     );
                 },
             }),

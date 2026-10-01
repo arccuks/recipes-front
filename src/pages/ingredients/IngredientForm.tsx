@@ -1,5 +1,6 @@
 import { DefaultForm } from "@components/form/DefaultForm";
 import { Input } from "@components/input/Input";
+import { Tag } from "@components/tag/Tag";
 import { useNavigate } from "react-router-dom";
 import { routes } from "../../constants/routes";
 import { IForm } from "../../interfaces/IForm";
@@ -41,9 +42,8 @@ export const IngredientForm = ({
                     </label>
                     <div className="flex flex-wrap gap-2">
                         {item.recipes.map((recipe) => (
-                            <span
+                            <Tag
                                 key={recipe.id}
-                                className="inline-flex items-center cursor-pointer rounded-full border-2 border-blue-500/40 bg-blue-500/20 px-2.5 py-1 text-xs font-medium text-blue-300 transition-all hover:bg-blue-500/30 hover:scale-105"
                                 onClick={() =>
                                     navigate(
                                         routes.recipeEdit.url(recipe.id!)
@@ -51,7 +51,7 @@ export const IngredientForm = ({
                                 }
                             >
                                 {recipe.name}
-                            </span>
+                            </Tag>
                         ))}
                     </div>
                 </div>
