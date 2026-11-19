@@ -1,6 +1,8 @@
 import { jwtDecode } from "jwt-decode";
-import { ReactNode, useCallback, useEffect, useState } from "react";
+import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
+import { ApiMessages } from "@constants/ApiMessages";
 import { REFRESH_TOKEN_KEY, TOKEN_KEY } from "../constants/Keys";
 import { routes } from "../constants/routes";
 import { useAuthApi } from "@api";
@@ -118,15 +120,35 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         clearData();
     }, [navigate, endSession, clearData]);
 
-    const refreshAuthToken = useCallback(async () => {
-        const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY);
-        if (!refreshToken) throw new Error("Missing refresh token");
+    // Single flight: the mount check, the interval and every API call that finds an
+    // expired token all share one refresh instead of each hitting the server (and
+    // each toasting "session expired") on their own.
+    const refreshInFlight = useRef<Promise<void> | null>(null);
 
-        const response = await refresh(refreshToken);
-        if (!response?.token) throw new Error("Failed to refresh token");
+    const refreshAuthToken = useCallback(() => {
+        if (!refreshInFlight.current) {
+            refreshInFlight.current = (async () => {
+                const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY);
+                const response = refreshToken
+                    ? await refresh(refreshToken)
+                    : undefined;
 
-        updateTokens(response);
-    }, [refresh, updateTokens]);
+                if (!response?.token) {
+                    toast.error(ApiMessages.expired, {
+                        toastId: ApiMessages.expired,
+                    });
+                    logout();
+                    throw new Error("Session expired");
+                }
+
+                updateTokens(response);
+            })().finally(() => {
+                refreshInFlight.current = null;
+            });
+        }
+
+        return refreshInFlight.current;
+    }, [refresh, updateTokens, logout]);
 
     const checkTokenExpiration = useCallback(async () => {
         const token = localStorage.getItem(TOKEN_KEY);

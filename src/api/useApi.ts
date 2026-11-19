@@ -7,7 +7,9 @@ import { CrudClient } from "./CrudClient";
 import { TokenProvider } from "./TokenProvider";
 
 // The one place the API layer is told how to reach the user.
-const onError = (message: string) => toast.error(message);
+// Keyed by message, so parallel requests failing the same way show one toast, not a stack.
+const onError = (message: string) =>
+    toast.error(message, { toastId: message });
 const onSuccess = (message: string) => toast.success(message);
 
 export interface IUseApiOptions<C> {

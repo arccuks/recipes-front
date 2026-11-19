@@ -1,5 +1,4 @@
 import { jwtDecode } from "jwt-decode";
-import { toast } from "react-toastify";
 import { TOKEN_KEY } from "../constants/Keys";
 
 let refreshInProgress: Promise<string | null> | null = null;
@@ -27,13 +26,8 @@ export const ensureFreshToken = async (
                 });
         }
 
-        const newToken = await refreshInProgress;
-
-        if (!newToken) {
-            toast.error("Session expired. Please log in again.");
-        }
-
-        return newToken;
+        // A failed refresh is reported (once) by refreshAuthToken itself.
+        return await refreshInProgress;
     } catch {
         return null;
     }

@@ -13,11 +13,12 @@ export class AuthApi extends ApiClient {
     login = (credentials: ILoginQueryModel) =>
         this.post<ILoginResponse>("login", credentials, { anonymous: true });
 
+    /** Silent - `AuthProvider.refreshAuthToken` reports a dead session exactly once. */
     refresh = (refreshToken: string) =>
         this.post<ILoginResponse>(
             "refresh",
             { refreshToken },
-            { anonymous: true },
+            { anonymous: true, silent: true },
         );
 
     /** Fire and forget - the session is being dropped either way. */
