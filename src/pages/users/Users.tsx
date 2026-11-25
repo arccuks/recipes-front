@@ -139,37 +139,29 @@ const Users = () => {
                         endpoint={endpoint}
                         onDeleteClick={remove}
                     >
-                        <ButtonCrudAction tooltip={{ tooltip: "Lomas" }}>
-                            <TreeView
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    navigate(
-                                        routes.userRoles.url(row.original.id),
-                                    );
-                                }}
-                            />
+                        <ButtonCrudAction
+                            tooltip={{ tooltip: "Lomas" }}
+                            onClick={() =>
+                                navigate(routes.userRoles.url(row.original.id))
+                            }
+                        >
+                            <TreeView />
                         </ButtonCrudAction>
                         <ButtonCrudAction
                             tooltip={{ tooltip: "Lietotāja ierīces" }}
+                            onClick={() =>
+                                navigate(
+                                    routes.userDevices.url(row.original.id),
+                                )
+                            }
                         >
-                            <DevicesApps
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    navigate(
-                                        routes.userDevices.url(row.original.id),
-                                    );
-                                }}
-                            />
+                            <DevicesApps />
                         </ButtonCrudAction>
                         <ButtonCrudAction
                             tooltip={{ tooltip: "Mainīt paroli" }}
+                            onClick={() => setPasswordModalUser(row.original)}
                         >
-                            <Password
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    setPasswordModalUser(row.original);
-                                }}
-                            />
+                            <Password />
                         </ButtonCrudAction>
                     </CrudActions>
                 ),

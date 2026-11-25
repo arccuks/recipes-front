@@ -41,17 +41,15 @@ const Roles = () => {
                         endpoint={endpoint}
                         onDeleteClick={remove}
                     >
-                        <ButtonCrudAction tooltip={{ tooltip: "Tiesības" }}>
-                            <TreeView
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    navigate(
-                                        routes.rolePermissions.url(
-                                            row.original.id
-                                        )
-                                    );
-                                }}
-                            />
+                        <ButtonCrudAction
+                            tooltip={{ tooltip: "Tiesības" }}
+                            onClick={() =>
+                                navigate(
+                                    routes.rolePermissions.url(row.original.id)
+                                )
+                            }
+                        >
+                            <TreeView />
                         </ButtonCrudAction>
                     </CrudActions>
                 ),

@@ -32,23 +32,19 @@ export const CrudActions = <T extends IBaseModel>({
     return (
         <div className="flex gap-1 items-center">
             {!hideEdit && (
-                <ButtonCrudAction tooltip={{ tooltip: "Labot" }}>
-                    <Edit
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            navigate(editLink(item));
-                        }}
-                    />
+                <ButtonCrudAction
+                    tooltip={{ tooltip: "Labot" }}
+                    onClick={() => navigate(editLink(item))}
+                >
+                    <Edit />
                 </ButtonCrudAction>
             )}
             {canDelete && (
-                <ButtonCrudAction tooltip={{ tooltip: "Dzēst" }}>
-                    <TrashCan
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            onDeleteClick(item);
-                        }}
-                    />
+                <ButtonCrudAction
+                    tooltip={{ tooltip: "Dzēst" }}
+                    onClick={() => onDeleteClick(item)}
+                >
+                    <TrashCan />
                 </ButtonCrudAction>
             )}
             {children}
