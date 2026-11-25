@@ -4,4 +4,5 @@ export interface ILoginAttempt {
     username: string;
     attemptTime: Date;
     success: number;
+    method: string;
 }

@@ -16,6 +16,11 @@ import { getTooltipProps } from "../../utils/Tooltip";
 
 const columnHelper = createTableColumnHelper<ILoginAttempt>();
 
+const loginMethodLabels: Record<string, string> = {
+    local: "Lokāli",
+    nextbyte: "NextBytes",
+};
+
 const LoginAttempts = () => {
     const endpoint = "login-attempts";
     const [hovering, setHovering] = useState(false);
@@ -34,6 +39,11 @@ const LoginAttempts = () => {
             }),
             columnHelper.accessor("username", {
                 header: "Lietotājvārds",
+            }),
+            columnHelper.accessor("method", {
+                header: "Metode",
+                cell: ({ getValue }) =>
+                    loginMethodLabels[getValue()] ?? getValue(),
             }),
             columnHelper.accessor("attemptTime", {
                 header: "Kad",
