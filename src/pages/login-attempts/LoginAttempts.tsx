@@ -1,3 +1,4 @@
+import { Badge, IBadge } from "@components/badge/Badge";
 import { ButtonCircle } from "@/components/buttons/ButtonCircle";
 import {
     CheckmarkFilled,
@@ -16,9 +17,12 @@ import { getTooltipProps } from "../../utils/Tooltip";
 
 const columnHelper = createTableColumnHelper<ILoginAttempt>();
 
-const loginMethodLabels: Record<string, string> = {
-    local: "Lokāli",
-    nextbyte: "NextBytes",
+const loginMethodBadges: Record<
+    string,
+    { label: string; variant: IBadge["variant"] }
+> = {
+    local: { label: "Lokāli", variant: "warning" },
+    nextbyte: { label: "NextBytes", variant: "info" },
 };
 
 const LoginAttempts = () => {
@@ -42,8 +46,16 @@ const LoginAttempts = () => {
             }),
             columnHelper.accessor("method", {
                 header: "Metode",
-                cell: ({ getValue }) =>
-                    loginMethodLabels[getValue()] ?? getValue(),
+                cell: ({ getValue }) => {
+                    const method = getValue();
+                    const badge = loginMethodBadges[method];
+
+                    if (!badge) {
+                        return method;
+                    }
+
+                    return <Badge variant={badge.variant}>{badge.label}</Badge>;
+                },
             }),
             columnHelper.accessor("attemptTime", {
                 header: "Kad",

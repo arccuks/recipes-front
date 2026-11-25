@@ -24,6 +24,7 @@
     --color-error: #ef4444; /* Modern red for errors */
     --color-success: #10b981; /* Modern green for success */
     --color-warning: #f59e0b; /* Modern amber for warnings */
+    --color-info: #1d4ed8; /* NextBytes blue */
     --color-text-disabled: var(--color-text-secondary);
 
     --shadow-card: rgba(0, 0, 0, 0.5); /* Deeper shadows for better depth */
